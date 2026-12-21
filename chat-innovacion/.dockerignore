@@ -1,0 +1,18 @@
+**/node_modules/
+.pnp
+.pnp.js
+dist/
+dist-ssr/
+build/
+.turbo/
+.vite/
+coverage/
+apps/backend/vendor/
+apps/backend/storage/logs/
+# Solo excluir .env raíz y backend — el .env del frontend es necesario para Vite
+.env
+!apps/frontend/.env
+!apps/frontend/.env.example
+.git/
+.idea/
+.vscode/

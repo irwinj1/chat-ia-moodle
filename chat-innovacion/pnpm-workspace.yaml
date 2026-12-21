@@ -1,0 +1,6 @@
+packages:
+  - 'apps/frontend'
+  - 'packages/*'
+
+overrides:
+  vite: "^8.1.3"

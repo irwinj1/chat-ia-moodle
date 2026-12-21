@@ -1,0 +1,42 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor
+.vscode/
+
+# Dependencies
+node_modules/
+
+# Environment variables
+# Cada app gestiona su propio .env a través de su .gitignore local
+# apps/backend/.env  → ignorado, gestionado en apps/backend/.gitignore
+# apps/frontend/.env → ignorado, gestionado en apps/frontend/.gitignore (usar .env.example)
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# TypeScript incremental cache
+*.tsbuildinfo
+
+# Turborepo cache
+.turbo/
+
+# Test coverage
+coverage/
+
+# pnpm debug log (pero el lockfile SÍ se commitea)
+pnpm-debug.log*
+# Overrides locales de Docker Compose
+compose.override.yml
+
+# Este monorepo usa pnpm (pnpm-lock.yaml); un package-lock.json viene de un npm install por error
+package-lock.json

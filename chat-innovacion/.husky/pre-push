@@ -1,0 +1,27 @@
+# Ramas que se están subiendo (git las pasa por stdin): ¿alguna trae cambios del backend?
+CERO=0000000000000000000000000000000000000000
+BACKEND_CAMBIO=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$CERO" ] && continue # se está borrando una rama remota
+  if [ "$remote_sha" = "$CERO" ]; then
+    # Rama nueva: solo cuentan los commits que todavía no están en ninguna rama remota
+    cambios=$(git log --format= --name-only "$local_sha" --not --remotes -- apps/backend 2>/dev/null) || cambios=error
+  else
+    cambios=$(git diff --name-only "$remote_sha" "$local_sha" -- apps/backend 2>/dev/null) || cambios=error
+  fi
+  [ -n "$cambios" ] && BACKEND_CAMBIO=1 # si git falla, se analiza por seguridad
+done
+
+echo '🔍 Running type-check before push...'
+# Turbo solo re-ejecuta si hubo cambios (cache)
+pnpm turbo run type-check || exit 1
+
+if [ "$BACKEND_CAMBIO" = 1 ]; then
+  echo '🔍 Running PHPStan (backend) before push...'
+  if ! docker compose ps --status running --services 2>/dev/null | tr -d '\r' | grep -qx backend; then
+    echo '❌ PHPStan no se pudo ejecutar: el contenedor backend no está corriendo.'
+    echo '   Levántalo con "docker compose up -d" y vuelve a hacer push.'
+    exit 1
+  fi
+  docker compose exec -T backend ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G || exit 1
+fi

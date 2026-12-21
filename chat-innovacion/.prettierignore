@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.turbo/
+apps/backend/vendor/
+apps/backend/storage/
+*.tsbuildinfo
+pnpm-lock.yaml

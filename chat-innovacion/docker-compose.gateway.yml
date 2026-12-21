@@ -1,0 +1,39 @@
+# Conector hacia el stack independiente `../ollama-litellm`
+#
+# Requisito: haber levantado antes `../ollama-litellm` (`docker compose up -d`)
+# para que la red Docker `ia_gateway_net` exista y el servicio `litellm` esté activo.
+#
+# Uso en desarrollo (stack completo + gateway local):
+#   docker compose -f docker-compose.yml -f docker-compose.gateway.yml --profile redis --profile queue --profile sandbox up -d
+#
+# Uso en producción endurecida + gateway local:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.gateway.yml --profile redis --profile queue --profile sandbox up -d
+
+services:
+  backend:
+    environment:
+      AI_PROXY_BASE_URL: ${AI_PROXY_BASE_URL:-http://litellm:4000/v1}
+      WEB_SEARCH_ENABLED: ${WEB_SEARCH_ENABLED:-true}
+      WEB_SEARCH_PROVIDER: ${WEB_SEARCH_PROVIDER:-searxng}
+      WEB_SEARCH_FALLBACK_PROVIDER: ${WEB_SEARCH_FALLBACK_PROVIDER:-duckduckgo}
+      WEB_SEARCH_SEARXNG_URL: ${WEB_SEARCH_SEARXNG_URL:-http://searxng:8080}
+    networks:
+      - default
+      - sandbox_internal
+      - ia_gateway_net
+
+  queue:
+    environment:
+      AI_PROXY_BASE_URL: ${AI_PROXY_BASE_URL:-http://litellm:4000/v1}
+      WEB_SEARCH_ENABLED: ${WEB_SEARCH_ENABLED:-true}
+      WEB_SEARCH_PROVIDER: ${WEB_SEARCH_PROVIDER:-searxng}
+      WEB_SEARCH_FALLBACK_PROVIDER: ${WEB_SEARCH_FALLBACK_PROVIDER:-duckduckgo}
+      WEB_SEARCH_SEARXNG_URL: ${WEB_SEARCH_SEARXNG_URL:-http://searxng:8080}
+    networks:
+      - default
+      - sandbox_internal
+      - ia_gateway_net
+
+networks:
+  ia_gateway_net:
+    external: true

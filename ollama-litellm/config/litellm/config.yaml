@@ -1,0 +1,51 @@
+# Configuración base de LiteLLM Proxy con Ollama como proveedor local.
+#
+# Convención del proyecto:
+# - Los `model_name` expuestos a chat-innovacion conservan el prefijo `ollama/<modelo>`
+#   para que el backend aplique control de concurrencia Ollama (AI_OLLAMA_MAX_CONCURRENCY).
+# - Internamente LiteLLM traduce hacia `ollama_chat/<modelo>` contra `http://ollama:11434`.
+# - Con `store_model_in_db: true`, también puedes registrar modelos adicionales desde
+#   la Admin UI (http://127.0.0.1:4000/ui) sin reiniciar el contenedor.
+
+model_list:
+  - model_name: ollama/qwen3.8
+    litellm_params:
+      model: ollama_chat/qwen3.8
+      api_base: os.environ/OLLAMA_API_BASE
+    model_info:
+      max_input_tokens: 32768
+      supports_function_calling: true
+
+  - model_name: ollama/qwen2.5:7b
+    litellm_params:
+      model: ollama_chat/qwen2.5:7b
+      api_base: os.environ/OLLAMA_API_BASE
+    model_info:
+      max_input_tokens: 32768
+      supports_function_calling: true
+
+  - model_name: ollama/llama3.1:8b
+    litellm_params:
+      model: ollama_chat/llama3.1:8b
+      api_base: os.environ/OLLAMA_API_BASE
+    model_info:
+      max_input_tokens: 32768
+      supports_function_calling: true
+
+# Motor de búsqueda web conectado a LiteLLM (SearXNG en la red interna `ia_gateway_net`).
+# Permite usar el endpoint `/v1/search` y herramientas de búsqueda web con modelos locales de Ollama.
+search_tools:
+  - search_tool_name: litellm-searxng
+    litellm_params:
+      search_provider: searxng
+      api_base: os.environ/SEARXNG_API_BASE
+
+litellm_settings:
+  drop_params: true
+  request_timeout: 300
+  set_verbose: false
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  store_model_in_db: true

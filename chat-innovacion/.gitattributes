@@ -1,0 +1,4 @@
+# Normalizacion de finales de linea: el repositorio guarda LF y cada
+# plataforma usa el suyo al trabajar. Sin esto, un clon en Windows versiona
+# CRLF y rompe los git hooks y los parches de actualizacion de la plantilla.
+* text=auto eol=lf

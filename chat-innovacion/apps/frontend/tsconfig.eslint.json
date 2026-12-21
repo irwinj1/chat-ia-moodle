@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true
+  },
+  "include": ["src", "src/*/", "env.d.ts", "vite.config.ts", "vitest.config.ts", "lint-staged.config.cjs"],
+  "exclude": ["node_modules", "dist", "dist-ssr"]
+}

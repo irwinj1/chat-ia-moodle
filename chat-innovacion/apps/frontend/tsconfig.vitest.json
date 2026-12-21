@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "lib": ["ESNext", "DOM"],
+    "types": ["vitest/globals", "node"]
+  },
+  "include": ["src/**/*", "src/**/*.vue", "tests/**/*"]
+}

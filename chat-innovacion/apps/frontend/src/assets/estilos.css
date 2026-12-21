@@ -1,0 +1,172 @@
+/*
+ * Estilos globales de chat-innovacion.
+ *
+ * Aquí viven las reglas que ajustan componentes de Vuetify en toda la
+ * aplicación. Lo que afecta a un solo módulo va en su componente; esto es
+ * para lo que debe verse igual en todas las pantallas.
+ *
+ * La línea gráfica sigue la de HubGOES (hubgoes.egob.sv). Valores tomados
+ * del sitio en producción, no estimados: tipografía Sora, botones en
+ * píldora (`999px`), tarjetas de radio `20px` con sombra en dos capas, y
+ * campos con relleno suave, sin marco duro y foco con halo.
+ */
+
+/* ---------- Tipografía ----------
+ *
+ * Sora es la tipografía de HubGOES. Vuetify fija Roboto en sus propias
+ * reglas, así que hace falta declararla sobre la aplicación y sobre los
+ * componentes que la redeclaran.
+ */
+.v-application,
+.v-application .v-btn,
+.v-application .v-field,
+.v-application input,
+.v-application textarea,
+.v-application button {
+  font-family: Sora, ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- Botones en píldora ----------
+ *
+ * En HubGOES no hay un solo control de esquinas rectas: botones, chips y
+ * campos comparten la geometría. El radio por defecto de Vuetify (4px)
+ * rompía esa coherencia.
+ */
+.v-application .v-btn {
+  border-radius: 999px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 500;
+}
+
+/* Los de icono siguen siendo circulares, no píldoras alargadas */
+.v-application .v-btn--icon {
+  border-radius: 50%;
+}
+
+/* ---------- Tarjetas ----------
+ *
+ * Radio generoso y profundidad por sombra difusa en dos capas, no por
+ * borde duro ni relieve.
+ */
+.v-application .v-card {
+  border-radius: 20px;
+  border: 1px solid rgb(var(--v-theme-outlineVariant));
+  box-shadow: var(--v-sombra-suave);
+}
+
+/* Los chips también siguen la píldora */
+.v-application .v-chip {
+  border-radius: 999px;
+}
+
+/* ---------- Campos de formulario ----------
+ *
+ * El `outlined` de Vuetify dibuja un rectángulo de radio 4px con la etiqueta
+ * flotante recortando su borde superior. En el login eso se veía como una
+ * caja gris de esquinas rectas con el texto superpuesto, y desentonaba del
+ * botón redondeado que tenía justo debajo.
+ *
+ * Con `solo-filled` el campo es una superficie propia; aquí se le da el
+ * redondeo, el borde sutil y el foco con halo.
+ */
+.v-text-field .v-field,
+.v-textarea .v-field,
+.v-select .v-field,
+.v-autocomplete .v-field,
+.v-combobox .v-field {
+  border-radius: 0.75rem;
+  background-color: rgb(var(--v-theme-surfaceVariant));
+  box-shadow: inset 0 0 0 1px rgb(var(--v-theme-outlineVariant));
+  transition:
+    box-shadow 0.18s,
+    background-color 0.18s;
+}
+
+.v-text-field .v-field:hover,
+.v-textarea .v-field:hover,
+.v-select .v-field:hover,
+.v-autocomplete .v-field:hover,
+.v-combobox .v-field:hover {
+  box-shadow: inset 0 0 0 1px rgb(var(--v-theme-outline));
+}
+
+/*
+ * Foco con halo en vez de un borde más grueso: el borde desplaza el
+ * contenido un píxel y produce un salto visible al tabular entre campos.
+ *
+ * Se usa `:focus-within` junto a la clase de Vuetify: la clase se añade por
+ * JavaScript y no aparece cuando el foco llega por otras vías, así que sola
+ * dejaba campos enfocados sin ninguna señal visible.
+ */
+.v-text-field .v-field:focus-within,
+.v-textarea .v-field:focus-within,
+.v-select .v-field:focus-within,
+.v-autocomplete .v-field:focus-within,
+.v-combobox .v-field:focus-within,
+.v-text-field .v-field--focused,
+.v-textarea .v-field--focused,
+.v-select .v-field--focused,
+.v-autocomplete .v-field--focused,
+.v-combobox .v-field--focused {
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--v-theme-primary)),
+    0 0 0 4px rgba(var(--v-theme-primary), 0.14);
+}
+
+/*
+ * El texto escrito usa el color del tema. Vuetify lo deja en negro al 87%,
+ * que sobre el fondo oscuro del modo nocturno es ilegible.
+ */
+.v-field__input,
+.v-field__input input,
+.v-field input {
+  color: rgb(var(--v-theme-onSurface));
+  opacity: 1;
+}
+
+/* Un campo con error avisa por el contorno, no solo por el texto de abajo */
+.v-input--error .v-field {
+  box-shadow: inset 0 0 0 1px rgb(var(--v-theme-error));
+}
+
+.v-input--error .v-field:focus-within,
+.v-input--error .v-field--focused {
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--v-theme-error)),
+    0 0 0 4px rgba(var(--v-theme-error), 0.16);
+}
+
+/*
+ * El placeholder de Vuetify nace con `opacity: .5`, que sobre el relleno
+ * claro deja el texto por debajo del mínimo legible. El color ya está
+ * calculado para cumplir AA, así que no debe atenuarse.
+ */
+.v-field__input::placeholder {
+  color: rgb(var(--v-theme-placeholder));
+  opacity: 1;
+}
+
+/*
+ * Chrome pinta los campos autocompletados con su propio amarillo o gris
+ * mediante `-webkit-autofill`, ignorando el fondo del tema: es lo que hacía
+ * que el login se viera con dos cajas grises sucias. No existe forma de
+ * desactivarlo, pero una sombra interior enorme tapa su color.
+ */
+.v-field__input:-webkit-autofill,
+.v-field__input:-webkit-autofill:hover,
+.v-field__input:-webkit-autofill:focus {
+  -webkit-text-fill-color: rgb(var(--v-theme-onSurface));
+  -webkit-box-shadow: 0 0 0 1000px rgb(var(--v-theme-surfaceVariant)) inset;
+  caret-color: rgb(var(--v-theme-onSurface));
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* ---------- Foco visible por teclado ----------
+ *
+ * Accesibilidad: quien navega con el tabulador tiene que ver dónde está.
+ */
+:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}

@@ -1,0 +1,11 @@
+ollama-litellm/.env
+.openclaw
+chat-innovacion/.env
+chat-innovacion/apps/backend/.env
+chat-innovacion/apps/backend/vendor
+chat-innovacion/apps/frontend/.env
+chat-innovacion/apps/frontend/node_modules
+chat-innovacion/apps/frontend/dist
+
+
+

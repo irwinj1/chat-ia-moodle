@@ -1,0 +1,21 @@
+{
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "outputs": ["node_modules/.cache/eslint/**"]
+    },
+    "type-check": {
+      "outputs": ["node_modules/.tmp/**"]
+    },
+    "test": {
+      "outputs": ["coverage/**"]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "agents": {
+    "list": [
+      {
+        "id": "tutor-programacion",
+        "name": "Tutor",
+        "workspace": "/users/teacher/workspace",
+        "model": "ollama/qwen3",
+        "systemPrompt": "Eres tutor",
+        "tools": ["search_knowledge", "moodle_get_courses"],
+        "plugins": ["calendar"],
+        "commands": [{"name": "python"}],
+        "automation": {"schedule": "daily"}
+      }
+    ]
+  },
+  "providers": {
+    "apiKey": "fixture-api-key-DO-NOT-OUTPUT"
+  }
+}

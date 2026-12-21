@@ -1,0 +1,149 @@
+# Configuración común de los servicios que ejecutan el código del backend (API, worker y scheduler)
+x-backend-base: &backend-base
+  build:
+    context: .
+    dockerfile: docker/backend/Dockerfile
+    network: host
+    entitlements:
+      - network.host
+  restart: unless-stopped
+  environment:
+    APP_ENV: local
+    APP_DEBUG: "true"
+    APP_URL: http://localhost:${BACKEND_PORT:-8001}
+    CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5174,http://127.0.0.1:5174}
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_PORT: 5432
+    DB_DATABASE: ${DB_DATABASE:-monorepo_db}
+    DB_USERNAME: ${DB_USERNAME:-monorepo_user}
+    DB_PASSWORD: ${DB_PASSWORD:-secret}
+  volumes:
+    - ./apps/backend:/var/www/backend
+    - backend_vendor:/var/www/backend/vendor
+  networks:
+    - default
+    - sandbox_internal
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: monorepo_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-monorepo_db}
+      POSTGRES_USER: ${DB_USERNAME:-monorepo_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+    ports:
+      - "${POSTGRES_PORT:-15432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-monorepo_user} -d ${DB_DATABASE:-monorepo_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    <<: *backend-base
+    container_name: monorepo_backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_PORT:-8001}:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+      network: host
+      entitlements:
+        - network.host
+    container_name: monorepo_frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-5174}:5173"
+    volumes:
+      - ./apps/frontend/src:/app/apps/frontend/src
+      - ./apps/frontend/index.html:/app/apps/frontend/index.html
+    environment:
+      # Las variables del entorno tienen prioridad sobre apps/frontend/.env en Vite
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8001}
+      WATCH_POLLING: "true"
+
+  # Opcional: solo se levanta con `docker compose --profile redis up -d`.
+  # Sin puerto publicado al host: el backend lo usa por la red interna (host "redis").
+  # Para inspeccionarlo: docker compose exec redis redis-cli
+  redis:
+    image: redis:7-alpine
+    container_name: monorepo_redis
+    restart: unless-stopped
+    profiles: ["redis"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Worker de colas para ejecuciones largas de agentes, Moodle y evaluaciones IA.
+  # --tries=1 --timeout=300 evita reintentos peligrosos de escritura externa o cortes prematuros.
+  queue:
+    <<: *backend-base
+    profiles: ["queue"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    entrypoint: ["php", "artisan", "queue:work", "--tries=1", "--timeout=300", "--sleep=2", "--max-jobs=100"]
+
+  # Microservicio Sandbox aislado (herramientas Tipo C). Sin Docker socket, sin privilegios y en red interna.
+  sandbox:
+    build:
+      context: .
+      dockerfile: docker/sandbox/Dockerfile
+    container_name: monorepo_sandbox
+    profiles: ["sandbox"]
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 256m
+    cpus: 0.5
+    environment:
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:-}
+    expose:
+      - "9090"
+    networks:
+      - sandbox_internal
+
+  # Opcional: ejecuta las tareas programadas de routes/console.php.
+  # Una sola instancia (container_name fijo): si hubiera dos, cada tarea correría dos veces.
+  scheduler:
+    <<: *backend-base
+    container_name: monorepo_scheduler
+    profiles: ["queue"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    entrypoint: ["php", "artisan", "schedule:work"]
+
+networks:
+  sandbox_internal:
+    internal: true
+
+volumes:
+  postgres_data:
+  backend_vendor:
+  redis_data:

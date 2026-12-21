@@ -1,0 +1,41 @@
+# Configuración endurecida de producción para el motor educativo de agentes + Moodle.
+# Uso: docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile redis --profile queue --profile sandbox up -d
+services:
+  backend:
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      SESSION_DRIVER: redis
+      AI_PROXY_REQUIRE_USER_VIRTUAL_KEY: "true"
+      SANDBOX_BASE_URL: http://sandbox:9090
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:?Define SANDBOX_TOKEN en produccion}
+    networks:
+      - default
+      - sandbox_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  queue:
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      SANDBOX_BASE_URL: http://sandbox:9090
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:?Define SANDBOX_TOKEN en produccion}
+    networks:
+      - default
+      - sandbox_internal
+    entrypoint: ["php", "artisan", "queue:work", "redis", "--tries=1", "--timeout=300", "--max-jobs=100", "--max-time=3600"]
+
+  scheduler:
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis

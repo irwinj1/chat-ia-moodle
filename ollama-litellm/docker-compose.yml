@@ -1,0 +1,130 @@
+# Stack independiente de inferencia local: Ollama + LiteLLM Proxy
+#
+# Este stack se levanta ANTES que chat-innovacion/ para crear la red compartida
+# `ia_gateway_net`, por la cual el backend de Laravel consume LiteLLM en:
+#   http://litellm:4000/v1
+#
+# Seguridad:
+# - Ollama NO expone el puerto 11434 al host ni a `ia_gateway_net`.
+#   Solo LiteLLM puede alcanzarlo por la red interna `ia_ollama_internal`.
+# - PostgreSQL de LiteLLM vive aislado en `ia_litellm_db_internal` sin puertos al host.
+# - SearXNG NO publica puertos al host; solo atiende a LiteLLM y al backend en `ia_gateway_net`.
+# - El panel administrativo y API de LiteLLM solo se enlazan a loopback (127.0.0.1:4000).
+
+services:
+  ollama:
+    image: ${OLLAMA_IMAGE:?Define OLLAMA_IMAGE con una versión fijada de ollama/ollama en .env}
+    container_name: ia_ollama
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-5m}
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-2}
+      OLLAMA_MAX_LOADED_MODELS: ${OLLAMA_MAX_LOADED_MODELS:-1}
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - ia_ollama_internal
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  litellm_db:
+    image: ${LITELLM_DB_IMAGE:-postgres:16-alpine}
+    container_name: ia_litellm_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${LITELLM_DB_USER:-litellm}
+      POSTGRES_PASSWORD: ${LITELLM_DB_PASSWORD:?Define LITELLM_DB_PASSWORD en .env}
+      POSTGRES_DB: ${LITELLM_DB_NAME:-litellm}
+    volumes:
+      - litellm_db_data:/var/lib/postgresql/data
+    networks:
+      - ia_litellm_db_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${LITELLM_DB_USER:-litellm} -d ${LITELLM_DB_NAME:-litellm}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  searxng:
+    image: ${SEARXNG_IMAGE:-searxng/searxng:latest}
+    container_name: ia_searxng
+    restart: unless-stopped
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:-cambia-este-secreto-searxng-en-env}
+      SEARXNG_BASE_URL: http://searxng:8080/
+    volumes:
+      - ./config/searxng/settings.yml:/etc/searxng/settings.yml:ro
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    networks:
+      - ia_gateway_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  litellm:
+    image: ${LITELLM_IMAGE:?Define LITELLM_IMAGE con una versión fijada de ghcr.io/berriai/litellm-database en .env}
+    container_name: ia_litellm
+    restart: unless-stopped
+    command: ["--config", "/app/config.yaml", "--port", "4000", "--host", "0.0.0.0"]
+    ports:
+      # Solo loopback: Admin UI (/ui) y API local únicamente desde este host
+      - "127.0.0.1:${LITELLM_HOST_PORT:-4000}:4000"
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?Define LITELLM_MASTER_KEY (sk-...) en .env}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?Define LITELLM_SALT_KEY (clave inmutable) en .env}
+      DATABASE_URL: postgresql://${LITELLM_DB_USER:-litellm}:${LITELLM_DB_PASSWORD:?Define LITELLM_DB_PASSWORD en .env}@litellm_db:5432/${LITELLM_DB_NAME:-litellm}
+      STORE_MODEL_IN_DB: "True"
+      UI_USERNAME: ${LITELLM_UI_USERNAME:-admin}
+      UI_PASSWORD: ${LITELLM_UI_PASSWORD:?Define LITELLM_UI_PASSWORD en .env}
+      OLLAMA_API_BASE: http://ollama:11434
+      SEARXNG_API_BASE: http://searxng:8080
+    volumes:
+      - ./config/litellm/config.yaml:/app/config.yaml:ro
+    depends_on:
+      ollama:
+        condition: service_healthy
+      litellm_db:
+        condition: service_healthy
+      searxng:
+        condition: service_healthy
+    networks:
+      - ia_gateway_net
+      - ia_ollama_internal
+      - ia_litellm_db_internal
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=3)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  ollama_data:
+  litellm_db_data:
+
+networks:
+  # Red privada entre LiteLLM y Ollama (Ollama no publica puertos ni toca `ia_gateway_net`,
+  # pero conserva salida para `ollama pull`; en producción air-gapped se puede activar `internal: true`
+  # tras descargar los modelos).
+  ia_ollama_internal:
+  # Red estrictamente privada entre LiteLLM y su PostgreSQL de gobernanza/Virtual Keys
+  ia_litellm_db_internal:
+    internal: true
+  # Red compartida con chat-innovacion (docker-compose.gateway.yml)
+  ia_gateway_net:
+    name: ia_gateway_net

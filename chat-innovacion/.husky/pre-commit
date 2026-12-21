@@ -1,0 +1,8 @@
+echo '📝 Checking staged files per app...'
+
+# Cada app ejecuta su propio lint-staged con sus propias herramientas
+# Frontend: ESLint + Prettier
+pnpm --filter @monorepo/frontend exec lint-staged --config lint-staged.config.cjs
+
+# Backend (descomentar cuando Laravel esté inicializado):
+# pnpm --filter @monorepo/backend exec lint-staged --config lint-staged.config.cjs

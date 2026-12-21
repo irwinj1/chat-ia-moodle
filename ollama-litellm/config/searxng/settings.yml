@@ -1,0 +1,31 @@
+# Configuración interna de SearXNG para ollama-litellm y chat-innovacion.
+#
+# No se expone al host: solo es accesible desde la red Docker `ia_gateway_net`
+# para LiteLLM Proxy y el backend de Laravel.
+
+use_default_settings: true
+
+general:
+  instance_name: "Busqueda Interna IA"
+  debug: false
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "es"
+  formats:
+    - html
+    - json
+
+server:
+  port: 8080
+  bind_address: "0.0.0.0"
+  limiter: false
+  public_instance: false
+  image_proxy: false
+  method: "GET"
+
+outgoing:
+  request_timeout: 5.0
+  max_request_timeout: 10.0
+  enable_http2: true
