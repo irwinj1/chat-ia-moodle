@@ -2,16 +2,17 @@
   <v-dialog
     :model-value="show"
     max-width="560"
+    scrollable
     aria-label="Conexión a Moodle"
     @update:model-value="emit('update:show', $event)"
   >
     <v-card rounded="xl">
-      <v-card-title class="d-flex align-center justify-space-between">
+      <v-card-title class="d-flex align-center justify-space-between px-4 px-sm-6 pt-5">
         <span>Conexión a Moodle</span>
         <v-btn icon="mdi-close" variant="text" aria-label="Cerrar" @click="emit('update:show', false)" />
       </v-card-title>
 
-      <v-card-text>
+      <v-card-text class="px-4 px-sm-6 py-4">
         <p class="text-body-2 mb-4">
           Conecta tu cuenta personal. El token se guarda cifrado y no se muestra de nuevo.
         </p>
@@ -53,29 +54,38 @@
           <h3 class="text-subtitle-2 mb-2">Preparar creación de curso</h3>
           <p class="text-body-2 mb-3">Revisa el plan y confirma antes de enviarlo a Moodle.</p>
 
+          <span class="etiqueta-campo-form" aria-hidden="true">Nombre del curso</span>
           <v-text-field
             v-model="nombreCurso"
-            label="Nombre del curso"
+            placeholder="Ej. Innovación Educativa 101"
             aria-label="Nombre del curso"
             maxlength="255"
           />
+          <span class="etiqueta-campo-form" aria-hidden="true">Código corto</span>
           <v-text-field
             v-model="codigoCurso"
-            label="Código corto"
+            placeholder="Ej. INNO101"
             aria-label="Código corto"
             maxlength="100"
           />
+          <span class="etiqueta-campo-form" aria-hidden="true">Categoría</span>
           <v-select
             v-model="categoriaId"
             :items="categorias"
             item-title="name"
             item-value="id"
-            label="Categoría"
+            placeholder="Selecciona una categoría"
             aria-label="Categoría Moodle"
             :loading="cargandoCategorias"
             :disabled="categorias.length === 0 || preparar.isPending.value"
           />
-          <v-textarea v-model="resumenCurso" label="Descripción (opcional)" rows="2" />
+          <span class="etiqueta-campo-form" aria-hidden="true">Descripción (opcional)</span>
+          <v-textarea
+            v-model="resumenCurso"
+            placeholder="Resumen breve del curso…"
+            aria-label="Descripción (opcional)"
+            rows="2"
+          />
 
           <v-btn
             color="primary"
@@ -105,20 +115,24 @@
           </v-alert>
         </template>
 
+        <span class="etiqueta-campo-form mt-2" aria-hidden="true">Instancia Moodle</span>
         <v-select
           v-model="instanceKey"
           :items="instancias"
           item-title="name"
           item-value="key"
-          label="Instancia Moodle"
+          placeholder="Selecciona una instancia Moodle"
           :loading="cargandoInstancias"
           :disabled="instancias.length === 0 || conectar.isPending.value"
           aria-label="Instancia Moodle"
         />
+        <span class="etiqueta-campo-form" aria-hidden="true">Token personal de Moodle</span>
         <v-text-field
           v-model="token"
           type="password"
-          label="Token personal de Moodle"
+          placeholder="Token Web Service de 32 caracteres (no pat_…)"
+          hint="Obtén tu token en Moodle → Preferencias → Llaves de seguridad (Servicios web)."
+          persistent-hint
           autocomplete="new-password"
           aria-label="Token personal de Moodle"
           :disabled="conectar.isPending.value || !instanceKey"
@@ -129,9 +143,9 @@
         </p>
       </v-card-text>
 
-      <v-card-actions class="px-6 pb-5">
+      <v-card-actions class="px-4 px-sm-6 pb-5 flex-wrap ga-2">
         <v-spacer />
-        <v-btn variant="text" @click="emit('update:show', false)">Cerrar</v-btn>
+        <v-btn variant="text" color="onSurfaceVariant" @click="emit('update:show', false)">Cerrar</v-btn>
         <v-btn
           color="primary"
           :loading="conectar.isPending.value"

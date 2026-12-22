@@ -110,6 +110,24 @@ describe.each(temas)("tema %s", (nombreTema, tema) => {
     expect(contraste(boton, panel), `el botón del panel en ${nombreTema} no destaca`).toBeGreaterThanOrEqual(3);
     expect(contraste(textoBoton, boton)).toBeGreaterThanOrEqual(4.5);
   });
+
+  it("mantiene sincronizados los tokens on-* que usa Vuetify internamente", () => {
+    const pares: [string, string][] = [
+      ["onPrimary", "on-primary"],
+      ["onSurface", "on-surface"],
+      ["onBackground", "on-background"],
+      ["surfaceVariant", "surface-variant"],
+      ["onSurfaceVariant", "on-surface-variant"],
+      ["onError", "on-error"],
+      ["onSuccess", "on-success"],
+      ["onWarning", "on-warning"],
+      ["onInfo", "on-info"],
+    ];
+
+    for (const [camel, kebab] of pares) {
+      expect(color(kebab), `${kebab} debe coincidir con ${camel} en ${nombreTema}`).toBe(color(camel));
+    }
+  });
 });
 
 describe("tema claro", () => {

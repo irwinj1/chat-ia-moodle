@@ -227,4 +227,103 @@ class MotorAgenteTest extends TestCase
             $lock->release();
         }
     }
+
+    public function test_corta_bucle_de_reintentos_cuando_moodle_rechaza_token_y_responde_al_usuario(): void
+    {
+        config(['moodle.instances' => ['principal' => 'https://moodle.example.edu']]);
+        [$docenteA, , $modelo, $agente] = $this->crearEntorno(['moodle_get_courses']);
+
+        MntMoodleConexion::create([
+            'usuario_id'      => $docenteA->id,
+            'instance_key'    => 'principal',
+            'moodle_user_id'  => 3,
+            'username'        => 'teacher',
+            'fullname'        => 'Terri Teacher',
+            'token_encrypted' => 'tok-caducado',
+            'status'          => 'active',
+        ]);
+
+        $proxy = Mockery::mock(ProxyIaContrato::class);
+        // Iteración 1: solicita moodle_get_courses con tools habilitados
+        $proxy->expects('completarConHerramientas')
+            ->withArgs(fn ($m, $msgs, $tools) => count($tools) === 1)
+            ->andReturn(new RespuestaAgenteDto(
+                contenido: '',
+                llamadas: [new LlamadaHerramientaDto('call_1', 'moodle_get_courses', ['instance_key' => 'principal'])],
+                uso: new UsoDto(40, 15),
+            ));
+        // Iteración 2: al fallar por MOODLE_TOKEN_INVALIDO, el motor desactiva tools ([]) para evitar bucle infinito
+        $proxy->expects('completarConHerramientas')
+            ->withArgs(fn ($m, $msgs, $tools) => $tools === [])
+            ->andReturn(new RespuestaAgenteDto(
+                contenido: 'El servidor Moodle indicó que tu token ya no es válido. Actualízalo en «Conectar Moodle».',
+                llamadas: [],
+                uso: new UsoDto(70, 20),
+            ));
+        $this->app->instance(ProxyIaContrato::class, $proxy);
+
+        $moodle = Mockery::mock(MoodleContrato::class);
+        $moodle->expects('obtenerCursosInscritos')
+            ->andThrow(new \App\Exceptions\ApiException('El token de Moodle no es válido', 422, 'MOODLE_TOKEN_INVALIDO'));
+        $this->app->instance(MoodleContrato::class, $moodle);
+
+        $this->actingAs($docenteA, 'api')->postJson('/api/ejecuciones-agente', [
+            'agente_id' => $agente->id,
+            'modelo_id' => $modelo->id,
+            'mensaje'   => 'Lista mis cursos',
+        ])->assertCreated()
+            ->assertJsonPath('data.estado', 'completada')
+            ->assertJsonPath('data.iteraciones', 2)
+            ->assertJsonPath('data.llamadas_herramienta', 1)
+            ->assertJsonPath('data.pasos.0.codigo_error', 'MOODLE_TOKEN_INVALIDO');
+    }
+
+    public function test_pausa_y_ejecuta_escritura_de_etiqueta_en_moodle_tras_aprobacion_docente(): void
+    {
+        config(['moodle.instances' => ['principal' => 'https://moodle.example.edu']]);
+        [$docenteA, , $modelo, $agente] = $this->crearEntorno(['moodle_add_label']);
+
+        MntMoodleConexion::create([
+            'usuario_id'      => $docenteA->id,
+            'instance_key'    => 'principal',
+            'moodle_user_id'  => 3,
+            'username'        => 'teacher',
+            'fullname'        => 'Terri Teacher',
+            'token_encrypted' => 'tok-docente',
+            'status'          => 'active',
+        ]);
+
+        $proxy = Mockery::mock(ProxyIaContrato::class);
+        $proxy->expects('completarConHerramientas')->andReturn(new RespuestaAgenteDto(
+            contenido: '',
+            llamadas: [new LlamadaHerramientaDto('call_lbl', 'moodle_add_label', [
+                'instance_key' => 'principal', 'course_id' => 2, 'section_num' => 1, 'intro' => '<p>Semana 1: Bienvenida</p>',
+            ])],
+            uso: new UsoDto(50, 20),
+        ));
+        $proxy->expects('completarConHerramientas')->andReturn(new RespuestaAgenteDto(
+            contenido: 'Etiqueta agregada correctamente en el tema 1 del curso 2.',
+            llamadas: [],
+            uso: new UsoDto(80, 15),
+        ));
+        $this->app->instance(ProxyIaContrato::class, $proxy);
+
+        $moodle = Mockery::mock(MoodleContrato::class);
+        $moodle->expects('crearEtiqueta')
+            ->with('https://moodle.example.edu', 'tok-docente', 2, 1, '<p>Semana 1: Bienvenida</p>')
+            ->andReturn(['cmid' => 45, 'instanceid' => 12, 'module' => 'label']);
+        $this->app->instance(MoodleContrato::class, $moodle);
+
+        $res = $this->actingAs($docenteA, 'api')->postJson('/api/ejecuciones-agente', [
+            'agente_id' => $agente->id, 'modelo_id' => $modelo->id, 'mensaje' => 'Agrega etiqueta Semana 1 al tema 1 del curso 2',
+        ]);
+
+        $res->assertCreated()->assertJsonPath('data.estado', 'esperando_aprobacion');
+        $aprobacionId = $res->json('data.aprobaciones.0.id');
+
+        $this->actingAs($docenteA, 'api')->postJson("/api/aprobaciones/{$aprobacionId}/aprobar")
+            ->assertOk()
+            ->assertJsonPath('data.estado', 'ejecutada')
+            ->assertJsonPath('data.resultado.cmid', 45);
+    }
 }

@@ -14,6 +14,7 @@ use App\Models\MntConversacion;
 use App\Models\MntEjecucionAgente;
 use App\Models\MntEjecucionHerramienta;
 use App\Models\MntMensaje;
+use App\Models\MntMoodleConexion;
 use App\Services\Agente\AgenteService;
 use App\Services\Auditoria\AuditoriaService;
 use App\Services\ModeloIa\ModeloIaService;
@@ -72,8 +73,17 @@ class EjecutorAgenteService
         return $query->limit(50)->get();
     }
 
-    public function ejecutar(int $usuarioId, int $agenteId, int $modeloId, string $mensajeEntrada, ?int $conversacionId = null): MntEjecucionAgente
-    {
+    /**
+     * @param  array<int, array<string, mixed>>|null  $mensajesIniciales
+     */
+    public function ejecutar(
+        int $usuarioId,
+        int $agenteId,
+        int $modeloId,
+        string $mensajeEntrada,
+        ?int $conversacionId = null,
+        ?array $mensajesIniciales = null,
+    ): MntEjecucionAgente {
         $agente = $this->agentes->autorizar($usuarioId, $agenteId);
         $modelo = $this->modelos->autorizar($usuarioId, $modeloId);
         $virtualKey = $this->virtualKeys->paraUsuario($usuarioId);
@@ -84,16 +94,28 @@ class EjecutorAgenteService
         }
 
         $version = $agente->versionActiva;
-        $prompt = $this->agentes->promptEfectivo($agente, $version);
         $permitidas = $this->herramientasPermitidas($agente, $version);
+        $notasSistema = $this->notasContextoHerramientas($usuarioId, $permitidas);
 
-        if (in_array('web_search', $permitidas, true)) {
-            $notaFecha = 'Fecha actual: ' . now()->format('Y-m-d') . '. Si necesitas datos recientes o versiones actuales, usa la herramienta web_search.';
-            $prompt = trim($prompt) !== '' ? "{$prompt}\n\n{$notaFecha}" : $notaFecha;
+        if ($mensajesIniciales !== null && $mensajesIniciales !== []) {
+            $mensajes = $this->acotarHistorialParaHerramientas($mensajesIniciales, $modelo);
+
+            if ($notasSistema !== '') {
+                array_splice($mensajes, max(0, count($mensajes) - 1), 0, [[
+                    'role'    => 'system',
+                    'content' => $notasSistema,
+                ]]);
+            }
+        } else {
+            $prompt = $this->agentes->promptEfectivo($agente, $version);
+
+            if ($notasSistema !== '') {
+                $prompt = trim($prompt) !== '' ? "{$prompt}\n\n{$notasSistema}" : $notasSistema;
+            }
+
+            $mensajes = trim($prompt) !== '' ? [['role' => 'system', 'content' => $prompt]] : [];
+            $mensajes[] = ['role' => 'user', 'content' => $mensajeEntrada];
         }
-
-        $mensajes = trim($prompt) !== '' ? [['role' => 'system', 'content' => $prompt]] : [];
-        $mensajes[] = ['role' => 'user', 'content' => $mensajeEntrada];
 
         $ejecucion = MntEjecucionAgente::query()->create([
             'usuario_id' => $usuarioId, 'conversacion_id' => $conversacionId,
@@ -107,6 +129,82 @@ class EjecutorAgenteService
         ]);
 
         return $this->continuarBucle($ejecucion, $agente, $version, $modelo, $virtualKey);
+    }
+
+    /**
+     * Genera notas de contexto seguras (sin tokens ni secretos) para que el
+     * modelo conozca las fechas actuales o claves de instancias Moodle activas.
+     *
+     * @param  array<int, string>  $permitidas
+     */
+    private function notasContextoHerramientas(int $usuarioId, array $permitidas): string
+    {
+        $notas = [];
+
+        if (in_array('web_search', $permitidas, true)) {
+            $notas[] = 'Fecha actual: ' . now()->format('Y-m-d') . '. Si necesitas datos recientes o versiones actuales, usa la herramienta web_search.';
+        }
+
+        $usaMoodle = false;
+        foreach ($permitidas as $herramienta) {
+            if (str_starts_with($herramienta, 'moodle_')) {
+                $usaMoodle = true;
+
+                break;
+            }
+        }
+
+        if ($usaMoodle) {
+            $conexiones = MntMoodleConexion::query()
+                ->where('usuario_id', $usuarioId)
+                ->where('status', 'active')
+                ->orderBy('instance_key')
+                ->get(['instance_key', 'username', 'fullname']);
+
+            if ($conexiones->isNotEmpty()) {
+                $lista = $conexiones->map(static fn (MntMoodleConexion $c): string => sprintf(
+                    'instance_key="%s" (usuario: %s, nombre: %s)',
+                    $c->instance_key,
+                    $c->username,
+                    $c->fullname,
+                ))->implode('; ');
+
+                $notas[] = "Conexiones Moodle activas del docente autenticado: {$lista}. "
+                    . 'Usa siempre ese instance_key al invocar herramientas moodle_* sin pedir tokens al usuario.';
+            } else {
+                $notas[] = 'El docente autenticado no tiene ninguna conexión Moodle activa en este momento. '
+                    . 'Si solicita consultar o modificar Moodle, indícale que primero conecte su cuenta desde el botón «Conectar Moodle» en la barra lateral.';
+            }
+        }
+
+        return implode("\n\n", $notas);
+    }
+
+    /**
+     * En modelos locales Ollama, acota el historial previo para evitar prompts
+     * excesivos junto a los esquemas de herramientas (previene PROXY_TIMEOUT).
+     *
+     * @param  array<int, array<string, mixed>>  $mensajes
+     * @return array<int, array<string, mixed>>
+     */
+    private function acotarHistorialParaHerramientas(array $mensajes, CtlModeloIa $modelo): array
+    {
+        if (! str_starts_with(strtolower($modelo->clave_modelo), 'ollama/') || count($mensajes) <= 8) {
+            return $mensajes;
+        }
+
+        $sistema = [];
+        $conversacion = [];
+
+        foreach ($mensajes as $idx => $m) {
+            if ($idx === 0 && ($m['role'] ?? '') === 'system') {
+                $sistema[] = $m;
+            } else {
+                $conversacion[] = $m;
+            }
+        }
+
+        return array_merge($sistema, array_slice($conversacion, -6));
     }
 
     public function cancelar(int $usuarioId, int $ejecucionId): MntEjecucionAgente
@@ -169,6 +267,11 @@ class EjecutorAgenteService
             'ejecucion_id' => $aprobacion->ejecucion_id, 'herramienta' => $aprobacion->herramienta_nombre,
         ]);
 
+        $ejecucionActualizada = MntEjecucionAgente::query()->find($aprobacion->ejecucion_id);
+        if ($ejecucionActualizada !== null) {
+            $this->publicarEnConversacion($ejecucionActualizada, (string) $ejecucionActualizada->respuesta_final, MntMensaje::ESTADO_COMPLETO);
+        }
+
         return $aprobacion->fresh(['ejecucion']);
     }
 
@@ -216,16 +319,42 @@ class EjecutorAgenteService
             $version = $ejecucion->version_agente_id !== null ? CtlAgenteVersion::query()->find($ejecucion->version_agente_id) : $agente->versionActiva;
             $modelo = CtlModeloIa::query()->findOrFail($ejecucion->modelo_id);
 
-            $this->continuarBucle($ejecucion->fresh(), $agente, $version, $modelo, $this->virtualKeys->paraUsuario($usuarioId));
+            // Tras ejecutar la herramienta aprobada, se deshabilitan tools para que
+            // el modelo confirme el resultado sin volver a solicitar la misma acción.
+            $ejecucionFinal = $this->continuarBucle($ejecucion->fresh(), $agente, $version, $modelo, $this->virtualKeys->paraUsuario($usuarioId), true);
+
+            if ($ejecucionFinal->estado === MntEjecucionAgente::ESTADO_COMPLETADA && trim((string) $ejecucionFinal->respuesta_final) !== '') {
+                $this->publicarEnConversacion($ejecucionFinal, (string) $ejecucionFinal->respuesta_final, MntMensaje::ESTADO_COMPLETO);
+            }
         } catch (ApiException $e) {
             $aprobacion->update(['estado' => MntAprobacionEjecucion::ESTADO_FALLIDA, 'resultado' => ['error' => $e->codigo]]);
             MntEjecucionHerramienta::query()->where('aprobacion_id', $aprobacion->id)->update(['estado' => MntEjecucionHerramienta::ESTADO_ERROR, 'codigo_error' => $e->codigo]);
             $ejecucion->update(['estado' => MntEjecucionAgente::ESTADO_FALLIDA, 'codigo_error' => $e->codigo, 'finalizado_at' => now()]);
+            $this->publicarEnConversacion($ejecucion, "No se pudo ejecutar la acción aprobada (`{$aprobacion->herramienta_nombre}`): {$e->getMessage()}", MntMensaje::ESTADO_ERROR);
 
             throw $e;
         }
 
         return $aprobacion->fresh(['ejecucion']);
+    }
+
+    private function publicarEnConversacion(MntEjecucionAgente $ejecucion, string $contenido, string $estado): void
+    {
+        if ($ejecucion->conversacion_id === null || trim($contenido) === '') {
+            return;
+        }
+
+        MntMensaje::query()->create([
+            'conversacion_id'   => $ejecucion->conversacion_id,
+            'rol'               => MntMensaje::ROL_ASISTENTE,
+            'contenido'         => $contenido,
+            'modelo_id'         => $ejecucion->modelo_id,
+            'version_agente_id' => $ejecucion->version_agente_id,
+            'id_peticion_proxy' => $ejecucion->id_peticion_proxy,
+            'estado'            => $estado,
+        ]);
+
+        MntConversacion::query()->whereKey($ejecucion->conversacion_id)->update(['updated_at' => now()]);
     }
 
     private function continuarBucle(
@@ -234,6 +363,7 @@ class EjecutorAgenteService
         ?CtlAgenteVersion $version,
         CtlModeloIa $modelo,
         ?string $virtualKey,
+        bool $forzarRespuestaFinal = false,
     ): MntEjecucionAgente {
         $maxIter = max(1, (int) config('chat.agente_max_iteraciones', 6));
         $maxTools = max(1, (int) config('chat.agente_max_llamadas_tool', 10));
@@ -247,6 +377,9 @@ class EjecutorAgenteService
         $rawMensajes = $ejecucion->getAttribute('mensajes_contexto');
         /** @var array<int, array<string, mixed>> $mensajes */
         $mensajes = is_array($rawMensajes) ? $rawMensajes : [];
+        $detenerHerramientas = $forzarRespuestaFinal;
+        /** @var array<string, true> $firmasFallidas */
+        $firmasFallidas = [];
 
         try {
             while ($ejecucion->iteraciones < $maxIter) {
@@ -260,7 +393,12 @@ class EjecutorAgenteService
                     throw new ApiException('La ejecución del agente excedió el tiempo máximo permitido', 504, 'AGENTE_TIMEOUT');
                 }
 
-                $respuesta = $this->llamarModelo($modelo, $mensajes, $esquemas, $temp, $maxTokens, $virtualKey);
+                // En la última iteración o tras un error no recuperable (ej. token Moodle vencido),
+                // se omiten los esquemas de tools para forzar una respuesta final clara al usuario.
+                $esUltimaIteracion = ($ejecucion->iteraciones >= $maxIter - 1) && $ejecucion->llamadas_herramienta > 0;
+                $esquemasTurno = ($detenerHerramientas || $esUltimaIteracion) ? [] : $esquemas;
+
+                $respuesta = $this->llamarModelo($modelo, $mensajes, $esquemasTurno, $temp, $maxTokens, $virtualKey);
                 $ejecucion->iteraciones++;
                 $ejecucion->tokens_prompt += $respuesta->uso->tokensPrompt ?? 0;
                 $ejecucion->tokens_respuesta += $respuesta->uso->tokensRespuesta ?? 0;
@@ -296,7 +434,7 @@ class EjecutorAgenteService
 
                     $ejecucion->llamadas_herramienta++;
 
-                    if ($this->procesarLlamada($ejecucion, $llamada, $permitidas, $mensajes)) {
+                    if ($this->procesarLlamada($ejecucion, $llamada, $permitidas, $mensajes, $firmasFallidas, $detenerHerramientas)) {
                         $ejecucion->update([
                             'estado' => MntEjecucionAgente::ESTADO_ESPERANDO_APROBACION, 'mensajes_contexto' => $mensajes,
                             'iteraciones' => $ejecucion->iteraciones, 'llamadas_herramienta' => $ejecucion->llamadas_herramienta,
@@ -324,9 +462,19 @@ class EjecutorAgenteService
         }
     }
 
-    /** @param array<int, string> $permitidas @param array<int, array<string, mixed>> $mensajes */
-    private function procesarLlamada(MntEjecucionAgente $ejecucion, LlamadaHerramientaDto $llamada, array $permitidas, array &$mensajes): bool
-    {
+    /**
+     * @param  array<int, string>  $permitidas
+     * @param  array<int, array<string, mixed>>  $mensajes
+     * @param  array<string, true>  $firmasFallidas
+     */
+    private function procesarLlamada(
+        MntEjecucionAgente $ejecucion,
+        LlamadaHerramientaDto $llamada,
+        array $permitidas,
+        array &$mensajes,
+        array &$firmasFallidas,
+        bool &$detenerHerramientas,
+    ): bool {
         $catalogo = $this->registro->catalogoService();
         $prohibida = $catalogo->esProhibida($llamada->nombre);
         $def = $catalogo->definicion($llamada->nombre);
@@ -367,6 +515,7 @@ class EjecutorAgenteService
         }
 
         $inicio = microtime(true);
+        $firma = $llamada->nombre . ':' . json_encode($llamada->argumentos, JSON_UNESCAPED_UNICODE);
 
         try {
             $resultado = $this->registro->ejecutar((int) $ejecucion->usuario_id, (int) $ejecucion->agente_id, $llamada->nombre, $llamada->argumentos);
@@ -382,7 +531,26 @@ class EjecutorAgenteService
                 'tipo_herramienta' => $def['tipo'], 'argumentos' => $llamada->argumentos, 'resultado' => ['error' => $e->codigo],
                 'estado' => MntEjecucionHerramienta::ESTADO_ERROR, 'duracion_ms' => (int) round((microtime(true) - $inicio) * 1000), 'codigo_error' => $e->codigo,
             ]);
-            $mensajes[] = ['role' => 'tool', 'tool_call_id' => $llamada->id, 'content' => (string) json_encode(['error' => $e->codigo, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE)];
+
+            $esErrorNoRecuperable = in_array($e->codigo, [
+                'MOODLE_TOKEN_INVALIDO',
+                'MOODLE_CONEXION_NO_ENCONTRADA',
+                'MOODLE_NO_DISPONIBLE',
+                'MOODLE_INSTANCIA_NO_AUTORIZADA',
+                'MOODLE_FUNCION_NO_HABILITADA',
+            ], true) || isset($firmasFallidas[$firma]);
+
+            $firmasFallidas[$firma] = true;
+
+            $payloadError = ['error' => $e->codigo, 'message' => $e->getMessage()];
+
+            if ($esErrorNoRecuperable) {
+                $detenerHerramientas = true;
+                $payloadError['no_reintentar'] = true;
+                $payloadError['instruccion'] = 'No vuelvas a invocar esta herramienta. Explica claramente el error al usuario y cómo resolverlo (por ejemplo, actualizar su token en «Conectar Moodle» si el servidor Moodle lo invalidó o reinició).';
+            }
+
+            $mensajes[] = ['role' => 'tool', 'tool_call_id' => $llamada->id, 'content' => (string) json_encode($payloadError, JSON_UNESCAPED_UNICODE)];
         }
 
         return false;

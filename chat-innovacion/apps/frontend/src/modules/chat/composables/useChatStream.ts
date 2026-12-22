@@ -35,12 +35,16 @@ export const useChatStream = () => {
     ]);
   };
 
-  const enviar = (conversacionId: number, contenido: string, buscarWeb = false) => {
+  const enviar = (conversacionId: number, contenido: string, buscarWeb = false, archivos: File[] = []) => {
     if (generando.value) return;
 
     contenidoParcial.value = "";
     fuentesParciales.value = [];
-    estadoGeneracion.value = buscarWeb ? "Buscando información actualizada en internet…" : null;
+    estadoGeneracion.value = buscarWeb
+      ? "Buscando información actualizada en internet…"
+      : archivos.length > 0
+        ? "Analizando archivos adjuntos…"
+        : null;
     generando.value = true;
 
     cancelar = consumirStreamDeChat(
@@ -76,6 +80,7 @@ export const useChatStream = () => {
         },
       },
       buscarWeb,
+      archivos,
     );
   };
 

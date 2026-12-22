@@ -11,16 +11,15 @@
       contained
     >
       <template v-slot:prepend>
-        <v-avatar class="bell-shake" color="white" variant="outlined">
+        <v-avatar class="bell-shake" variant="outlined">
           <v-icon
             :icon="alert.type === 'success' ? 'mdi-check-circle-outline' : 'mdi-alert-circle-outline'"
-            color="white"
           />
         </v-avatar>
       </template>
-      <span class="text-white ma-4">{{ alert.message }}</span>
+      <span class="ma-4">{{ alert.message }}</span>
       <template v-slot:actions>
-        <v-btn color="white" size="small" icon="mdi-close" @click="alert.show = false" />
+        <v-btn variant="text" size="small" icon="mdi-close" aria-label="Cerrar notificación" @click="alert.show = false" />
       </template>
     </v-snackbar>
     <router-view />

@@ -19,11 +19,11 @@
           <template #content>
             <v-textarea
               v-model="motivo"
-              variant="outlined"
               rows="3"
               counter="500"
               maxlength="500"
               placeholder="Ej. Correo institucional pendiente de verificación"
+              aria-label="Motivo del rechazo"
             />
           </template>
         </AppInputWrapper>

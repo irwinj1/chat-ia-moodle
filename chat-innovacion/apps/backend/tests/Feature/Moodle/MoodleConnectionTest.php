@@ -99,6 +99,29 @@ class MoodleConnectionTest extends TestCase
         $this->assertDatabaseCount('mnt_moodle_conexion', 0);
     }
 
+    public function test_informa_claramente_cuando_se_envia_un_pat_en_lugar_de_token_web_service(): void
+    {
+        Http::fake([
+            'https://moodle.example.edu/webservice/rest/server.php' => Http::response([
+                'exception' => 'core\\exception\\moodle_exception',
+                'errorcode' => 'invalidtoken',
+                'message'   => 'Invalid token - token not found',
+            ]),
+        ]);
+
+        $usuario = MntUsuario::factory()->create();
+
+        $res = $this->actingAs($usuario, 'api')
+            ->postJson('/api/moodle/connections', [
+                'instance_key' => 'principal',
+                'token'        => 'pat_ejemplo_de_personal_access_token',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonPath('codigo', 'MOODLE_TOKEN_INVALIDO');
+
+        $this->assertStringContainsString('Personal Access Token (pat_...)', (string) $res->json('message'));
+    }
+
     public function test_las_conexiones_son_privadas_por_usuario(): void
     {
         $usuarioA = MntUsuario::factory()->create();

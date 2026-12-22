@@ -1,10 +1,21 @@
 <template>
-  <aside class="barra-conversaciones d-flex flex-column">
-    <div class="pa-3">
-      <button type="button" class="boton-nueva" @click="emit('nueva')">
+  <aside
+    class="barra-conversaciones d-flex flex-column"
+    :class="{ 'barra-conversaciones--abierta': abierta }"
+  >
+    <div class="pa-3 d-flex align-center ga-2">
+      <button type="button" class="boton-nueva flex-grow-1" @click="emit('nueva')">
         <v-icon size="18">mdi-plus</v-icon>
         <span>Nueva conversación</span>
       </button>
+      <v-btn
+        class="boton-cerrar-movil flex-shrink-0"
+        icon="mdi-close"
+        size="small"
+        variant="text"
+        aria-label="Cerrar historial de conversaciones"
+        @click="emit('cerrar')"
+      />
     </div>
 
     <div class="flex-grow-1 overflow-y-auto px-3 pb-3">
@@ -60,6 +71,7 @@ defineProps<{
   conversaciones: IConversacion[];
   seleccionada: number | null;
   cargando?: boolean;
+  abierta?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -68,6 +80,7 @@ const emit = defineEmits<{
   (_e: "eliminar", _conversacion: IConversacion): void;
   (_e: "gestionar-moodle"): void;
   (_e: "gestionar-agentes"): void;
+  (_e: "cerrar"): void;
 }>();
 </script>
 
@@ -253,10 +266,35 @@ const emit = defineEmits<{
   color: rgb(var(--v-chat-panel-apagado));
 }
 
+.boton-cerrar-movil {
+  display: none;
+  color: rgb(var(--v-chat-panel-texto)) !important;
+}
+
 @media screen and (max-width: 960px) {
   .barra-conversaciones {
-    width: 100%;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    width: min(85vw, 300px);
     min-width: 0;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  .barra-conversaciones--abierta {
+    transform: translateX(0);
+  }
+
+  .boton-cerrar-movil {
+    display: inline-flex;
+  }
+
+  .borrar {
+    opacity: 1;
   }
 }
 </style>

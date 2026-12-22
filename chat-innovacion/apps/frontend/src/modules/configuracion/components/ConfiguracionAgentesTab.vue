@@ -18,50 +18,52 @@
         {{ mensajeError }}
       </v-alert>
 
-      <v-data-table
-        :headers="cabeceras"
-        :items="agentes"
-        :loading="cargando"
-        item-value="id"
-        density="comfortable"
-        :items-per-page="25"
-      >
-        <template #[`item.activo`]="{ item }">
-          <v-switch
-            :model-value="item.activo"
-            color="primary"
-            density="compact"
-            hide-details
-            :aria-label="`Activar el agente ${item.nombre}`"
-            @update:model-value="alternarEstado(item, $event)"
-          />
-        </template>
+      <div class="overflow-x-auto">
+        <v-data-table
+          :headers="cabeceras"
+          :items="agentes"
+          :loading="cargando"
+          item-value="id"
+          density="comfortable"
+          :items-per-page="25"
+        >
+          <template #[`item.activo`]="{ item }">
+            <v-switch
+              :model-value="item.activo"
+              color="primary"
+              density="compact"
+              hide-details
+              :aria-label="`Activar el agente ${item.nombre}`"
+              @update:model-value="alternarEstado(item, $event)"
+            />
+          </template>
 
-        <template #[`item.grupos`]="{ item }">
-          <div class="d-flex flex-wrap ga-1">
-            <v-chip v-for="g in item.grupos ?? []" :key="g.id" size="x-small" color="primary" variant="tonal">
-              {{ g.nombre }}
-            </v-chip>
-            <v-chip v-if="!(item.grupos?.length)" size="x-small" color="info" variant="outlined">
-              General (todos)
-            </v-chip>
-          </div>
-        </template>
+          <template #[`item.grupos`]="{ item }">
+            <div class="d-flex flex-wrap ga-1">
+              <v-chip v-for="g in item.grupos ?? []" :key="g.id" size="x-small" color="primary" variant="tonal">
+                {{ g.nombre }}
+              </v-chip>
+              <v-chip v-if="!(item.grupos?.length)" size="x-small" color="info" variant="outlined">
+                General (todos)
+              </v-chip>
+            </div>
+          </template>
 
-        <template #[`item.archivos`]="{ item }">
-          <span class="text-body-2 text-onSurfaceVariant">{{ item.archivos.length }} doc(s)</span>
-        </template>
+          <template #[`item.archivos`]="{ item }">
+            <span class="text-body-2 text-onSurfaceVariant">{{ item.archivos.length }} doc(s)</span>
+          </template>
 
-        <template #[`item.version_activa`]="{ item }">
-          <v-chip size="x-small" color="primary" variant="outlined">v{{ item.version_activa ?? 1 }}</v-chip>
-        </template>
+          <template #[`item.version_activa`]="{ item }">
+            <v-chip size="x-small" color="primary" variant="outlined">v{{ item.version_activa ?? 1 }}</v-chip>
+          </template>
 
-        <template #[`item.acciones`]="{ item }">
-          <v-btn size="small" color="primary" variant="text" prepend-icon="mdi-pencil-outline" @click="abrirEditar(item)">
-            Editar / Versiones
-          </v-btn>
-        </template>
-      </v-data-table>
+          <template #[`item.acciones`]="{ item }">
+            <v-btn size="small" color="primary" variant="text" prepend-icon="mdi-pencil-outline" @click="abrirEditar(item)">
+              Editar / Versiones
+            </v-btn>
+          </template>
+        </v-data-table>
+      </div>
     </v-card-text>
 
     <AgenteEditorDialog

@@ -32,19 +32,27 @@ export const lightTheme: ThemeDefinition = {
     // Marca: el azul institucional gob-500
     primary: "#0B4FC4",
     onPrimary: "#FFFFFF",
+    "on-primary": "#FFFFFF",
     primaryContainer: "#E9EFFA",
     onPrimaryContainer: "#072F76",
+    "on-primaryContainer": "#072F76",
     primarySoft: "#3069CD",
     onPrimarySoft: "#FFFFFF",
+    "on-primarySoft": "#FFFFFF",
     primarySoftBorder: "#BBCEEE",
 
     // Superficies. El fondo suave es el inicio del degradado de HubGOES.
     surface: "#FFFFFF",
     onSurface: "#051C47",
+    "on-surface": "#051C47",
     surfaceVariant: "#F7F9FE",
+    "surface-variant": "#F7F9FE",
     onSurfaceVariant: "#475067",
+    "on-surface-variant": "#475067",
+    "on-surfaceVariant": "#475067",
     background: "#F7F9FE",
     onBackground: "#051C47",
+    "on-background": "#051C47",
 
     // Bordes y texto auxiliar
     outline: "#7C8BA8",
@@ -56,12 +64,16 @@ export const lightTheme: ThemeDefinition = {
     // Estados
     error: "#B3261E",
     onError: "#FFFFFF",
+    "on-error": "#FFFFFF",
     success: "#146C43",
     onSuccess: "#FFFFFF",
+    "on-success": "#FFFFFF",
     warning: "#8A5300",
     onWarning: "#FFFFFF",
+    "on-warning": "#FFFFFF",
     info: "#0B4FC4",
     onInfo: "#FFFFFF",
+    "on-info": "#FFFFFF",
   },
   variables: {
     // Un estado no es un color del tema: es una variación de uno
@@ -111,10 +123,13 @@ export const darkTheme: ThemeDefinition = {
     // Marca aclarada al gob-300 para que se vea sobre fondo oscuro
     primary: "#6D95DC",
     onPrimary: "#041025",
+    "on-primary": "#041025",
     primaryContainer: "#143061",
     onPrimaryContainer: "#CFDEF6",
+    "on-primaryContainer": "#CFDEF6",
     primarySoft: "#3069CD",
     onPrimarySoft: "#FFFFFF",
+    "on-primarySoft": "#FFFFFF",
     // En oscuro el borde del chip OSCURECE sobre el azul claro, al revés que
     // en el tema claro: copiarlo tal cual daría 1:1 y el borde no existiría.
     primarySoftBorder: "#1D3A6B",
@@ -123,10 +138,15 @@ export const darkTheme: ThemeDefinition = {
     // surface o las filas del asistente no se distinguen.
     surface: "#0A1630",
     onSurface: "#E3EAF8",
+    "on-surface": "#E3EAF8",
     surfaceVariant: "#1A2F58",
+    "surface-variant": "#1A2F58",
     onSurfaceVariant: "#A8BBDD",
+    "on-surface-variant": "#A8BBDD",
+    "on-surfaceVariant": "#A8BBDD",
     background: "#071023",
     onBackground: "#E3EAF8",
+    "on-background": "#E3EAF8",
 
     // Bordes y texto auxiliar
     outline: "#5A6E96",
@@ -138,12 +158,16 @@ export const darkTheme: ThemeDefinition = {
     // Estados: los mismos tonos pero desaturados y claros
     error: "#FF8A9B",
     onError: "#3B0A12",
+    "on-error": "#3B0A12",
     success: "#6BD99A",
     onSuccess: "#06301A",
+    "on-success": "#06301A",
     warning: "#F5C464",
     onWarning: "#3A2600",
+    "on-warning": "#3A2600",
     info: "#7FB8F5",
     onInfo: "#06233F",
+    "on-info": "#06233F",
   },
   variables: {
     "primary-hover": "#8FB0E6",

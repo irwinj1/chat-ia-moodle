@@ -2,13 +2,13 @@
   <v-dialog persistent :model-value="props.show" max-width="750">
     <v-card class="rounded-xl">
       <v-card-actions v-if="showCloseBtn">
-        <v-btn variant="flat" icon="mdi-close" @click="closeDialog()"></v-btn>
+        <v-btn variant="text" color="onSurfaceVariant" icon="mdi-close" @click="closeDialog()"></v-btn>
       </v-card-actions>
-      <v-row class="ml-5 mr-5">
+      <v-row class="px-4 px-sm-6 ma-0">
         <v-col cols="12" sm="12">
           <v-card-text class="justify-center pa-0" :class="showCloseBtn ? '' : 'mt-6'">
             <slot v-if="$slots.title" name="title"></slot>
-            <p v-else class="text-headline-large text-center font-weight-semibold text-primary">
+            <p v-else class="text-h5 text-sm-h4 text-center font-weight-semibold text-primary">
               {{ props.title }}
             </p>
           </v-card-text>
@@ -21,13 +21,13 @@
         </v-col>
       </v-row>
 
-      <v-card-actions class="justify-center my-8">
+      <v-card-actions class="justify-center flex-wrap ga-3 px-4 my-6">
         <v-btn
-          variant="tonal"
-          class="text-none text-onSurface"
+          variant="outlined"
+          class="text-none"
           :disabled="loadingConfirmBtn"
           size="large"
-          color="surfaceVariant"
+          color="onSurfaceVariant"
           :text="cancelText"
           @click="closeDialog()"
         >

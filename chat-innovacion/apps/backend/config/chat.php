@@ -65,4 +65,15 @@ return [
     'workspace_max_archivo_bytes'   => (int) env('WORKSPACE_MAX_FILE_BYTES', 5242880),
     'workspace_max_archivos_usuario' => (int) env('WORKSPACE_MAX_FILES_PER_USER', 50),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Archivos adjuntos en mensajes del chat
+    |--------------------------------------------------------------------------
+    */
+
+    'max_archivos_por_mensaje'      => (int) env('CHAT_MAX_ARCHIVOS_MENSAJE', 5),
+    'max_archivo_bytes'             => (int) env('CHAT_MAX_ARCHIVO_BYTES', 5242880),
+    'max_caracteres_por_archivo'    => (int) env('CHAT_MAX_CARACTERES_ARCHIVO', 20000),
+    'max_caracteres_archivos_total' => (int) env('CHAT_MAX_CARACTERES_ARCHIVOS_TOTAL', 40000),
+
 ];

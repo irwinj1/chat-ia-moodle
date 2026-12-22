@@ -34,6 +34,7 @@ export const consumirStreamDeChat = (
   contenido: string,
   eventos: EventosStream,
   buscarWeb = false,
+  archivos: File[] = [],
 ): (() => void) => {
   const authStore = useAuthStore();
   const controlador = new AbortController();
@@ -42,16 +43,34 @@ export const consumirStreamDeChat = (
   const leer = async () => {
     let respuesta: Response;
 
+    const tieneArchivos = archivos.length > 0;
+    const headers: Record<string, string> = {
+      Accept: "text/event-stream",
+      Authorization: `Bearer ${authStore.token ?? ""}`,
+    };
+
+    let body: BodyInit;
+    if (tieneArchivos) {
+      const formData = new FormData();
+      if (contenido.trim() !== "") {
+        formData.append("contenido", contenido);
+      }
+      formData.append("buscar_web", buscarWeb ? "1" : "0");
+      for (const archivo of archivos) {
+        formData.append("archivos[]", archivo);
+      }
+      body = formData;
+    } else {
+      headers["Content-Type"] = "application/json";
+      body = JSON.stringify({ contenido, buscar_web: buscarWeb });
+    }
+
     try {
       respuesta = await fetch(`${baseUrl}/api/conversaciones/${conversacionId}/mensajes`, {
         method: "POST",
         signal: controlador.signal,
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "text/event-stream",
-          Authorization: `Bearer ${authStore.token ?? ""}`,
-        },
-        body: JSON.stringify({ contenido, buscar_web: buscarWeb }),
+        headers,
+        body,
       });
     } catch (error) {
       if ((error as Error).name !== "AbortError") {

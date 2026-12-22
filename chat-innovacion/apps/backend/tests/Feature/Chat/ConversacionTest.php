@@ -154,6 +154,37 @@ class ConversacionTest extends TestCase
         $this->assertSame($this->modelo->id, $conversacion->fresh()->modelo_id);
     }
 
+    public function test_permite_cambiar_el_agente_de_una_conversacion_y_volver_a_chat_general(): void
+    {
+        $conversacion = $this->conversacion();
+        $otroAgente = CtlAgente::factory()->create(['nombre' => 'Segundo asistente']);
+
+        $this->actingAs($this->usuario, 'api')
+            ->patchJson("/api/conversaciones/{$conversacion->id}", ['agente_id' => $otroAgente->id])
+            ->assertOk();
+
+        $this->assertSame($otroAgente->id, $conversacion->fresh()->agente_id);
+
+        $this->actingAs($this->usuario, 'api')
+            ->patchJson("/api/conversaciones/{$conversacion->id}", ['agente_id' => null])
+            ->assertOk();
+
+        $this->assertNull($conversacion->fresh()->agente_id);
+    }
+
+    public function test_no_permite_cambiar_a_un_agente_inactivo(): void
+    {
+        $conversacion = $this->conversacion();
+        $inactivo = CtlAgente::factory()->inactivo()->create();
+
+        $this->actingAs($this->usuario, 'api')
+            ->patchJson("/api/conversaciones/{$conversacion->id}", ['agente_id' => $inactivo->id])
+            ->assertStatus(422)
+            ->assertJsonPath('codigo', 'AGENTE_INACTIVO');
+
+        $this->assertSame($this->agente->id, $conversacion->fresh()->agente_id);
+    }
+
     public function test_borra_la_conversacion_y_sus_mensajes(): void
     {
         $conversacion = $this->conversacion();

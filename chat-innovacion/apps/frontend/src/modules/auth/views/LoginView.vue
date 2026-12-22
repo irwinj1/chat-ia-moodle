@@ -1,19 +1,22 @@
 <template>
   <div class="d-flex flex-column flex-md-row" style="min-height: 100vh">
     <!-- Panel de marca personalizable -->
-    <div class="flex-grow-1 d-flex align-center justify-center pa-10 panel-marca" :style="estiloPanelMarca">
-      <div class="d-flex flex-column align-center ga-4 text-center panel-marca__contenido">
+    <div
+      class="flex-md-grow-1 d-flex align-center justify-center py-8 px-6 pa-md-10 panel-marca"
+      :style="estiloPanelMarca"
+    >
+      <div class="d-flex flex-column align-center ga-3 ga-md-4 text-center panel-marca__contenido">
         <img
           v-if="aparienciaStore.logoPrincipalUrl"
           :src="aparienciaStore.logoPrincipalUrl"
           :alt="aparienciaStore.config.nombre_plataforma"
           class="logo-login"
         />
-        <v-icon v-else size="92" color="white">mdi-message-text-outline</v-icon>
-        <p class="text-h5 font-weight-bold text-white mb-0">
+        <v-icon v-else size="72" color="white">mdi-message-text-outline</v-icon>
+        <p class="text-h6 text-md-h5 font-weight-bold text-white mb-0">
           {{ aparienciaStore.config.login_panel_titulo || aparienciaStore.config.nombre_plataforma }}
         </p>
-        <p class="text-body-1 text-white mb-0" style="opacity: 0.92; max-width: 360px">
+        <p class="text-body-2 text-md-body-1 text-white mb-0" style="opacity: 0.92; max-width: 360px">
           {{ aparienciaStore.config.login_panel_subtitulo }}
         </p>
         <p
@@ -26,7 +29,7 @@
       </div>
     </div>
 
-    <div class="flex-grow-1 bg-white d-flex align-center justify-center pa-10">
+    <div class="flex-grow-1 bg-surface d-flex align-center justify-center pa-6 pa-md-10">
       <div style="width: 100%; max-width: 380px">
         <!-- ── Paso 1: el correo ── -->
         <template v-if="paso === 'correo'">
@@ -102,12 +105,13 @@
           </v-form>
 
           <div class="d-flex align-center justify-space-between mt-6">
-            <v-btn variant="text" size="small" @click="volver">
+            <v-btn variant="text" color="primary" size="small" @click="volver">
               <v-icon start size="16">mdi-arrow-left</v-icon>
               Otro correo
             </v-btn>
             <v-btn
               variant="text"
+              color="primary"
               size="small"
               :disabled="segundosParaReenviar > 0"
               :loading="solicitarCodigoMutation.isPending.value"

@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Mensaje de una conversación.
  *
  * Solo lleva created_at: un mensaje no se edita.
+ *
+ * @property array<int, array<string, mixed>>|null $fuentes_web
+ * @property array<int, array<string, mixed>>|null $archivos_adjuntos
  */
 class MntMensaje extends Model
 {
@@ -43,15 +46,17 @@ class MntMensaje extends Model
         'version_agente_id',
         'id_peticion_proxy',
         'fuentes_web',
+        'archivos_adjuntos',
         'estado',
     ];
 
     protected function casts(): array
     {
         return [
-            'tokens_prompt'    => 'integer',
-            'tokens_respuesta' => 'integer',
-            'fuentes_web'      => 'array',
+            'tokens_prompt'     => 'integer',
+            'tokens_respuesta'  => 'integer',
+            'fuentes_web'       => 'array',
+            'archivos_adjuntos' => 'array',
         ];
     }
 

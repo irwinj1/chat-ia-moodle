@@ -1,16 +1,30 @@
 <template>
   <v-dialog :model-value="show" max-width="760" scrollable @update:model-value="emit('update:show', $event)">
     <v-card rounded="xl" color="surface">
-      <v-card-title class="d-flex align-center justify-space-between pa-4">
+      <v-card-title class="d-flex align-start justify-space-between ga-2 pa-4">
         <span class="text-h6 text-onSurface">Importar agentes desde .md o .json</span>
-        <v-btn icon="mdi-close" variant="text" aria-label="Cerrar importador" @click="emit('update:show', false)" />
+        <v-btn
+          icon="mdi-close"
+          variant="text"
+          class="flex-shrink-0"
+          aria-label="Cerrar importador"
+          @click="emit('update:show', false)"
+        />
       </v-card-title>
 
       <v-card-text class="pa-4">
         <v-alert v-if="error" type="error" variant="tonal" class="mb-4">{{ error }}</v-alert>
 
         <div class="d-flex flex-wrap align-center ga-3 mb-4">
-          <v-btn-toggle v-model="formato" color="primary" variant="outlined" divided mandatory density="compact">
+          <v-btn-toggle
+            v-model="formato"
+            color="primary"
+            base-color="onSurfaceVariant"
+            variant="outlined"
+            divided
+            mandatory
+            density="compact"
+          >
             <v-btn value="json">JSON (OpenClaw / agente)</v-btn>
             <v-btn value="md">Markdown (.md)</v-btn>
           </v-btn-toggle>
@@ -29,28 +43,41 @@
           <span v-if="nombreArchivo" class="text-caption text-onSurfaceVariant">{{ nombreArchivo }}</span>
         </div>
 
-        <v-textarea
-          v-model="contenido"
-          :label="formato === 'json' ? 'Contenido JSON (openclaw.json o agente)' : 'Instrucciones en Markdown (.md)'"
-          rows="8"
-          variant="outlined"
-          density="comfortable"
-          class="mb-3"
-        />
+        <div class="mb-3">
+          <AppInputWrapper
+            id="importar-contenido"
+            :label="formato === 'json' ? 'Contenido JSON (openclaw.json o agente)' : 'Instrucciones en Markdown (.md)'"
+          >
+            <template #content>
+              <v-textarea
+                v-model="contenido"
+                :placeholder="formato === 'json' ? 'Pega aquí el JSON del agente…' : 'Escribe o pega las instrucciones en Markdown…'"
+                :aria-label="formato === 'json' ? 'Contenido JSON' : 'Instrucciones en Markdown'"
+                rows="8"
+                density="comfortable"
+              />
+            </template>
+          </AppInputWrapper>
+        </div>
 
-        <v-select
-          v-model="grupoIds"
-          :items="grupos"
-          item-title="nombre"
-          item-value="id"
-          label="Asignar a grupos (opcional; vacío = general)"
-          multiple
-          chips
-          closable-chips
-          variant="outlined"
-          density="comfortable"
-          class="mb-2"
-        />
+        <div class="mb-2">
+          <AppInputWrapper id="importar-grupos" label="Asignar a grupos (opcional; vacío = general)">
+            <template #content>
+              <v-select
+                v-model="grupoIds"
+                :items="grupos"
+                item-title="nombre"
+                item-value="id"
+                placeholder="General (todos los usuarios)"
+                aria-label="Asignar a grupos"
+                multiple
+                chips
+                closable-chips
+                density="comfortable"
+              />
+            </template>
+          </AppInputWrapper>
+        </div>
 
         <v-switch
           v-model="activar"
@@ -75,9 +102,9 @@
         </v-alert>
       </v-card-text>
 
-      <v-card-actions class="pa-4 pt-0">
+      <v-card-actions class="pa-4 pt-0 flex-wrap ga-2">
         <v-spacer />
-        <v-btn variant="text" @click="emit('update:show', false)">Cerrar</v-btn>
+        <v-btn variant="text" color="onSurfaceVariant" @click="emit('update:show', false)">Cerrar</v-btn>
         <v-btn color="primary" variant="tonal" :loading="cargando" :disabled="!contenido.trim()" @click="ejecutar(false)">
           Simular
         </v-btn>

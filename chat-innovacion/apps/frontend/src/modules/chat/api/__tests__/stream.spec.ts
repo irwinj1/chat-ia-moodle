@@ -65,4 +65,42 @@ describe("consumirStreamDeChat", () => {
     expect(onFragmento).toHaveBeenCalledWith("La última versión es Laravel 13.");
     expect(onError).not.toHaveBeenCalled();
   });
+
+  it("envía FormData cuando se adjuntan archivos para analizar", async () => {
+    const ssePayload = [
+      'event: inicio\ndata: {"mensaje_id":11}\n\n',
+      'event: fragmento\ndata: {"texto":"Archivo analizado."}\n\n',
+      'event: fin\ndata: {"mensaje_id":11,"tokens_prompt":30,"tokens_respuesta":5,"fuentes_web":[]}\n\n',
+    ].join("");
+
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(ssePayload));
+        controller.close();
+      },
+    });
+
+    const fetchMock = vi.fn().mockResolvedValue(new Response(stream, { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const onFragmento = vi.fn();
+    const onFin = vi.fn();
+    const onError = vi.fn();
+    const archivo = new File(["col1,col2\n1,2"], "datos.csv", { type: "text/csv" });
+
+    consumirStreamDeChat(7, "Resume este CSV", { onFragmento, onFin, onError }, false, [archivo]);
+
+    await vi.waitFor(() => {
+      expect(onFin).toHaveBeenCalledTimes(1);
+    });
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(init.body).toBeInstanceOf(FormData);
+    const fd = init.body as FormData;
+    expect(fd.get("contenido")).toBe("Resume este CSV");
+    expect(fd.get("buscar_web")).toBe("0");
+    expect(fd.getAll("archivos[]")).toHaveLength(1);
+    expect(onFragmento).toHaveBeenCalledWith("Archivo analizado.");
+    expect(onError).not.toHaveBeenCalled();
+  });
 });

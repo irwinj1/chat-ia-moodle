@@ -29,7 +29,7 @@ export const addConversacion = async (params: {
 
 export const updateConversacion = async (
   id: number,
-  params: { titulo?: string; modelo_id?: number; archivada?: boolean },
+  params: { titulo?: string; modelo_id?: number; agente_id?: number | null; archivada?: boolean },
 ): Promise<IApiMessagesResponseSuccess> => {
   const response = await http.patch(`/api/conversaciones/${id}`, params);
   return response.data;

@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             MntUsuarioSeeder::class,
             CtlAgenteSeeder::class,
             CtlGrupoSeeder::class,
+            CtlAgenteDocenteSeeder::class,
         ]);
     }
 }

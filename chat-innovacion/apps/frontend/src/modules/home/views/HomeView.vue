@@ -1,5 +1,5 @@
 <template>
-  <v-container fluid class="pa-6">
+  <div class="pa-2 pa-sm-4">
     <div class="d-flex justify-space-between align-center flex-wrap ga-3 mb-6">
       <div>
         <h1 class="text-headline-medium font-weight-bold text-primary mb-1">Panel de control</h1>
@@ -115,7 +115,7 @@
       <!-- Cola de solicitudes pendientes -->
       <v-col cols="12" lg="7">
         <v-card variant="outlined" class="borde rounded-xl h-100">
-          <v-card-title class="d-flex align-center justify-space-between pt-4 px-5">
+          <v-card-title class="d-flex align-center justify-space-between flex-wrap ga-2 pt-4 px-4 px-sm-5">
             <span class="text-subtitle-1 font-weight-bold">Solicitudes de acceso pendientes</span>
             <v-btn
               v-if="puedeVerUsuarios"
@@ -174,7 +174,7 @@
       <!-- Distribución por roles -->
       <v-col cols="12" lg="5">
         <v-card variant="outlined" class="borde rounded-xl h-100">
-          <v-card-title class="d-flex align-center justify-space-between pt-4 px-5">
+          <v-card-title class="d-flex align-center justify-space-between flex-wrap ga-2 pt-4 px-4 px-sm-5">
             <span class="text-subtitle-1 font-weight-bold">Usuarios por rol</span>
             <v-btn
               v-if="puedeConfigurar"
@@ -222,25 +222,27 @@
             <div v-if="consumoPorModelo.length === 0" class="text-center py-6 text-body-2 text-onSurfaceVariant">
               Aún no hay consumo registrado en los últimos 7 días.
             </div>
-            <v-table v-else density="compact">
-              <thead>
-                <tr>
-                  <th>Modelo</th>
-                  <th class="text-right">Respuestas</th>
-                  <th class="text-right">Tokens</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="m in consumoPorModelo" :key="m.id">
-                  <td>
-                    <div class="font-weight-medium">{{ m.nombre }}</div>
-                    <div class="text-caption text-onSurfaceVariant">{{ m.clave_modelo }}</div>
-                  </td>
-                  <td class="text-right">{{ formatoNumero(m.mensajes) }}</td>
-                  <td class="text-right font-weight-medium">{{ formatoNumero(m.tokens) }}</td>
-                </tr>
-              </tbody>
-            </v-table>
+            <div v-else class="overflow-x-auto">
+              <v-table density="compact">
+                <thead>
+                  <tr>
+                    <th>Modelo</th>
+                    <th class="text-right">Respuestas</th>
+                    <th class="text-right">Tokens</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="m in consumoPorModelo" :key="m.id">
+                    <td>
+                      <div class="font-weight-medium">{{ m.nombre }}</div>
+                      <div class="text-caption text-onSurfaceVariant">{{ m.clave_modelo }}</div>
+                    </td>
+                    <td class="text-right">{{ formatoNumero(m.mensajes) }}</td>
+                    <td class="text-right font-weight-medium">{{ formatoNumero(m.tokens) }}</td>
+                  </tr>
+                </tbody>
+              </v-table>
+            </div>
           </v-card-text>
         </v-card>
       </v-col>
@@ -271,7 +273,7 @@
 
     <UserApproveDialog v-model="dialogoAprobar" :user="usuarioEnRevision" />
     <UserRejectDialog v-model="dialogoRechazar" :user="usuarioEnRevision" />
-  </v-container>
+  </div>
 </template>
 
 <script setup lang="ts">

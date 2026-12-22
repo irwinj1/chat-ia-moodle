@@ -69,6 +69,131 @@ class MoodleCliente implements MoodleContrato
         return $respuesta[0];
     }
 
+    /** @param array<string, int|string|bool> $curso @return array<string, mixed> */
+    public function actualizarCurso(string $baseUrl, string $token, array $curso): array
+    {
+        $respuesta = $this->ejecutar($baseUrl, $token, 'core_course_update_courses', [
+            'courses' => [$curso],
+        ]);
+
+        return ['actualizado' => true, 'warnings' => $respuesta['warnings'] ?? []];
+    }
+
+    /** @param array<int, int> $ids @return array<string, mixed> */
+    public function ejecutarAccionFormatoCurso(
+        string $baseUrl,
+        string $token,
+        int $courseId,
+        string $action,
+        array $ids = [],
+        ?int $targetSectionId = null,
+        ?int $targetCmId = null,
+    ): array {
+        $params = [
+            'action'   => $action,
+            'courseid' => $courseId,
+            'ids'      => array_values($ids),
+        ];
+
+        if ($targetSectionId !== null) {
+            $params['targetsectionid'] = $targetSectionId;
+        }
+        if ($targetCmId !== null) {
+            $params['targetcmid'] = $targetCmId;
+        }
+
+        $crudo = $this->ejecutarJson($baseUrl, $token, 'core_courseformat_update_course', $params);
+
+        if (is_string($crudo)) {
+            $decodificado = json_decode($crudo, true);
+
+            return ['accion' => $action, 'resultado' => is_array($decodificado) ? $decodificado : $crudo];
+        }
+
+        return ['accion' => $action, 'resultado' => $crudo];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public function obtenerForos(string $baseUrl, string $token, int $courseId): array
+    {
+        $datos = $this->ejecutar($baseUrl, $token, 'mod_forum_get_forums_by_courses', [
+            'courseids' => [$courseId],
+        ]);
+
+        if (! array_is_list($datos)) {
+            throw new ApiException('Moodle devolvió una lista de foros inesperada', 502, 'MOODLE_RESPUESTA_INVALIDA');
+        }
+
+        return array_values(array_filter($datos, 'is_array'));
+    }
+
+    /** @return array<string, mixed> */
+    public function publicarDiscusionForo(string $baseUrl, string $token, int $forumId, string $subject, string $message): array
+    {
+        return $this->ejecutar($baseUrl, $token, 'mod_forum_add_discussion', [
+            'forumid' => $forumId,
+            'subject' => $subject,
+            'message' => $message,
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    public function actualizarSeccion(string $baseUrl, string $token, int $courseId, int $sectionNum, ?string $name, ?string $summary): array
+    {
+        $params = [
+            'courseid'   => $courseId,
+            'sectionnum' => $sectionNum,
+        ];
+        if ($name !== null) {
+            $params['name'] = $name;
+        }
+        if ($summary !== null) {
+            $params['summary'] = $summary;
+        }
+
+        return $this->ejecutar($baseUrl, $token, 'local_ia_update_section', $params);
+    }
+
+    /** @return array<string, mixed> */
+    public function crearEtiqueta(string $baseUrl, string $token, int $courseId, int $sectionNum, string $intro): array
+    {
+        return $this->ejecutar($baseUrl, $token, 'local_ia_add_label', [
+            'courseid'   => $courseId,
+            'sectionnum' => $sectionNum,
+            'intro'      => $intro,
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    public function crearPagina(string $baseUrl, string $token, int $courseId, int $sectionNum, string $name, string $content, string $intro = ''): array
+    {
+        return $this->ejecutar($baseUrl, $token, 'local_ia_add_page', [
+            'courseid'   => $courseId,
+            'sectionnum' => $sectionNum,
+            'name'       => $name,
+            'intro'      => $intro,
+            'content'    => $content,
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    public function crearUrl(string $baseUrl, string $token, int $courseId, int $sectionNum, string $name, string $externalUrl, string $intro = ''): array
+    {
+        return $this->ejecutar($baseUrl, $token, 'local_ia_add_url', [
+            'courseid'    => $courseId,
+            'sectionnum'  => $sectionNum,
+            'name'        => $name,
+            'externalurl' => $externalUrl,
+            'intro'       => $intro,
+        ]);
+    }
+
+    /** @param array<string, int|string> $tarea @return array<string, mixed> */
+    public function crearTarea(string $baseUrl, string $token, array $tarea): array
+    {
+        return $this->ejecutar($baseUrl, $token, 'local_ia_create_assignment', $tarea);
+    }
+
     /** @return array<int, array<string, mixed>> */
     public function obtenerCategorias(string $baseUrl, string $token): array
     {
@@ -222,8 +347,32 @@ class MoodleCliente implements MoodleContrato
         $datos = $respuesta->json();
 
         if (is_array($datos) && isset($datos['errorcode'])) {
-            if (in_array($datos['errorcode'], ['invalidtoken', 'accesstoken'], true)) {
-                throw new ApiException('El token de Moodle no es válido', 422, 'MOODLE_TOKEN_INVALIDO');
+            $errorCode = (string) $datos['errorcode'];
+            $errorMsg = (string) ($datos['message'] ?? '');
+
+            if (in_array($errorCode, ['invalidtoken', 'accesstoken'], true)) {
+                $mensaje = str_starts_with(trim($token), 'pat_')
+                    ? 'Ese token es un Personal Access Token (pat_...) de la REST API v2 de Moodle, que todavía no soporta cursos, tareas ni entregas. Genera un token de Servicios Web (32 caracteres) en Moodle: Preferencias → Llaves de seguridad (o Administración del sitio → Servidor → Servicios web → Administrar tokens).'
+                    : 'El token de Moodle no es válido';
+
+                throw new ApiException($mensaje, 422, 'MOODLE_TOKEN_INVALIDO');
+            }
+
+            if (
+                in_array($errorCode, ['accessexception', 'invalidrecord', 'dml_missing_record_exception'], true)
+                || str_contains(strtolower($errorMsg), 'cannot find data record')
+                || str_contains(strtolower($errorMsg), 'not allowed')
+                || str_contains(strtolower($errorMsg), 'does not exist')
+            ) {
+                $extra = str_starts_with($funcion, 'local_ia_')
+                    ? ' Instala el plugin `local_ia_moodle` incluido en `moodle-plugin/local_ia_moodle/` y habilita el servicio «Asistente IA Institucional».'
+                    : ' Habilita esa función en el Servicio Externo del token en Moodle (Administración del sitio → Servidor → Servicios web → Servicios externos).';
+
+                throw new ApiException(
+                    "La función Moodle `{$funcion}` no está habilitada o autorizada para tu token actual.{$extra}",
+                    422,
+                    'MOODLE_FUNCION_NO_HABILITADA',
+                );
             }
 
             throw new ApiException('Moodle rechazó la operación solicitada', 502, 'MOODLE_OPERACION_RECHAZADA');

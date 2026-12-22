@@ -1,5 +1,5 @@
 <template>
-  <div class="d-flex flex-column justify-center align-center fill-height">
+  <div class="d-flex flex-column justify-center align-center fill-height pa-6 text-center">
     <lottie-animation
       ref="anim"
       :animation-data="NotFoundAnimation"
@@ -7,8 +7,8 @@
       :auto-play="true"
       :speed="1"
     ></lottie-animation>
-    <div class="my-4">
-      <p class="text-h4 text-primary">Página no encontrada (404)</p>
+    <div class="my-4" style="max-width: 420px; width: 100%">
+      <p class="text-h4 font-weight-bold text-primary">Página no encontrada (404)</p>
       <v-btn color="primary" block rounded variant="outlined" class="my-6" @click="logout()">
         Volver al inicio de sesión
       </v-btn>

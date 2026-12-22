@@ -135,6 +135,102 @@ class MoodleConnectionService
         return $this->moodle->obtenerCategorias($baseUrl, (string) $conexion->token_encrypted);
     }
 
+    /** @return array<int, array<string, mixed>> */
+    public function listarForos(int $usuarioId, string $instanceKey, int $courseId): array
+    {
+        $baseUrl = $this->resolverBaseUrl($instanceKey);
+        $conexion = $this->conexionActiva($usuarioId, $instanceKey);
+
+        return $this->moodle->obtenerForos($baseUrl, (string) $conexion->token_encrypted, $courseId);
+    }
+
+    /** @param array<string, int|string|bool> $curso @return array<string, mixed> */
+    public function actualizarCurso(int $usuarioId, string $instanceKey, array $curso): array
+    {
+        $baseUrl = $this->resolverBaseUrl($instanceKey);
+        $conexion = $this->conexionActiva($usuarioId, $instanceKey);
+
+        return $this->moodle->actualizarCurso($baseUrl, (string) $conexion->token_encrypted, $curso);
+    }
+
+    /** @param array<int, int> $ids @return array<string, mixed> */
+    public function ejecutarAccionFormatoCurso(
+        int $usuarioId,
+        string $instanceKey,
+        int $courseId,
+        string $action,
+        array $ids = [],
+        ?int $targetSectionId = null,
+        ?int $targetCmId = null,
+    ): array {
+        $baseUrl = $this->resolverBaseUrl($instanceKey);
+        $conexion = $this->conexionActiva($usuarioId, $instanceKey);
+
+        return $this->moodle->ejecutarAccionFormatoCurso(
+            $baseUrl,
+            (string) $conexion->token_encrypted,
+            $courseId,
+            $action,
+            $ids,
+            $targetSectionId,
+            $targetCmId,
+        );
+    }
+
+    /** @return array<string, mixed> */
+    public function publicarDiscusionForo(int $usuarioId, string $instanceKey, int $forumId, string $subject, string $message): array
+    {
+        $baseUrl = $this->resolverBaseUrl($instanceKey);
+        $conexion = $this->conexionActiva($usuarioId, $instanceKey);
+
+        return $this->moodle->publicarDiscusionForo($baseUrl, (string) $conexion->token_encrypted, $forumId, $subject, $message);
+    }
+
+    /** @return array<string, mixed> */
+    public function actualizarSeccion(int $usuarioId, string $instanceKey, int $courseId, int $sectionNum, ?string $name, ?string $summary): array
+    {
+        $baseUrl = $this->resolverBaseUrl($instanceKey);
+        $conexion = $this->conexionActiva($usuarioId, $instanceKey);
+
+        return $this->moodle->actualizarSeccion($baseUrl, (string) $conexion->token_encrypted, $courseId, $sectionNum, $name, $summary);
+    }
+
+    /** @return array<string, mixed> */
+    public function crearEtiqueta(int $usuarioId, string $instanceKey, int $courseId, int $sectionNum, string $intro): array
+    {
+        $baseUrl = $this->resolverBaseUrl($instanceKey);
+        $conexion = $this->conexionActiva($usuarioId, $instanceKey);
+
+        return $this->moodle->crearEtiqueta($baseUrl, (string) $conexion->token_encrypted, $courseId, $sectionNum, $intro);
+    }
+
+    /** @return array<string, mixed> */
+    public function crearPagina(int $usuarioId, string $instanceKey, int $courseId, int $sectionNum, string $name, string $content, string $intro = ''): array
+    {
+        $baseUrl = $this->resolverBaseUrl($instanceKey);
+        $conexion = $this->conexionActiva($usuarioId, $instanceKey);
+
+        return $this->moodle->crearPagina($baseUrl, (string) $conexion->token_encrypted, $courseId, $sectionNum, $name, $content, $intro);
+    }
+
+    /** @return array<string, mixed> */
+    public function crearUrl(int $usuarioId, string $instanceKey, int $courseId, int $sectionNum, string $name, string $externalUrl, string $intro = ''): array
+    {
+        $baseUrl = $this->resolverBaseUrl($instanceKey);
+        $conexion = $this->conexionActiva($usuarioId, $instanceKey);
+
+        return $this->moodle->crearUrl($baseUrl, (string) $conexion->token_encrypted, $courseId, $sectionNum, $name, $externalUrl, $intro);
+    }
+
+    /** @param array<string, int|string> $tarea @return array<string, mixed> */
+    public function crearTarea(int $usuarioId, string $instanceKey, array $tarea): array
+    {
+        $baseUrl = $this->resolverBaseUrl($instanceKey);
+        $conexion = $this->conexionActiva($usuarioId, $instanceKey);
+
+        return $this->moodle->crearTarea($baseUrl, (string) $conexion->token_encrypted, $tarea);
+    }
+
     /** @return array<int, array{key: string, name: string}> */
     public function instanciasDisponibles(): array
     {

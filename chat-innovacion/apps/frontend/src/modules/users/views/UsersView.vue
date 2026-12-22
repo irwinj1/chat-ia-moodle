@@ -1,8 +1,8 @@
 <template>
-  <div class="pa-4">
+  <div class="pa-2 pa-sm-4">
     <div class="d-flex justify-space-between align-center flex-wrap ga-3 mb-5">
       <div>
-        <h1 class="text-headline-large font-weight-bold text-primary mb-1">Usuarios y solicitudes</h1>
+        <h1 class="text-h5 text-sm-h4 font-weight-bold text-primary mb-1">Usuarios y solicitudes</h1>
         <p class="text-body-2 text-onSurfaceVariant mb-0">
           Administra el directorio de usuarios, revisa registros pendientes y asigna roles o permisos.
         </p>
@@ -18,7 +18,7 @@
       </v-btn>
     </div>
 
-    <v-tabs v-model="filtroEstado" color="primary" class="mb-4">
+    <v-tabs v-model="filtroEstado" color="primary" show-arrows class="mb-4">
       <v-tab value="">Todos</v-tab>
       <v-tab value="pendiente">
         Pendientes de aprobación
@@ -39,12 +39,13 @@
     <!-- Search Input -->
     <v-row class="mb-4">
       <v-col cols="12" sm="6" md="4">
-        <AppInputWrapper id="search" label="Buscar usuarios...">
+        <AppInputWrapper id="search" label="Buscar usuarios">
           <template #content>
             <v-text-field
               v-model="search"
+              placeholder="Nombre o correo electrónico…"
+              aria-label="Buscar usuarios"
               prepend-inner-icon="mdi-magnify"
-              variant="outlined"
               hide-details
               clearable
               @update:model-value="onSearch"
@@ -72,7 +73,7 @@
             <v-chip
               v-for="r in item.roles ?? []"
               :key="r.id"
-              :color="r.codigo === 'ADMIN' ? 'primary' : 'secondary'"
+              :color="r.codigo === 'ADMIN' ? 'primary' : 'primarySoft'"
               size="small"
               variant="tonal"
             >

@@ -9,10 +9,9 @@ return [
     |
     | El usuario escribe su correo y recibe un código; no hay contraseña.
     |
-    | duracion_sesion_minutos es lo que dura la sesión antes de volver al
-    | login. Se aplica a JWT_TTL y JWT_REFRESH_TTL juntos: el interceptor de
-    | Axios renueva el token vencido sin avisar, así que quien decide cuándo
-    | el usuario vuelve al login es el refresh, no el ttl.
+    | duracion_sesion_minutos refleja la vigencia del access token (JWT_TTL, o
+    | SESSION_TTL_MINUTES como respaldo). La ventana máxima de renovación la
+    | define JWT_REFRESH_TTL en config/jwt.php.
     |
     | longitud: dígitos y letras. 6 alfanuméricos en mayúscula (sin los
     | caracteres ambiguos) son ~1.000 millones de combinaciones, suficiente
@@ -26,7 +25,7 @@ return [
     |
     */
 
-    'duracion_sesion_minutos' => (int) env('SESSION_TTL_MINUTES', 30),
+    'duracion_sesion_minutos' => (int) env('JWT_TTL', env('SESSION_TTL_MINUTES', 60)),
 
     'codigo' => [
         'longitud'                => (int) env('CODIGO_LONGITUD', 6),

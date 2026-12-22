@@ -11,6 +11,15 @@ export interface IFuenteWeb {
   fuente?: string | null;
 }
 
+export interface IArchivoAdjuntoChat {
+  nombre: string;
+  extension: string;
+  mime_type: string;
+  tamano_bytes: number;
+  caracteres_extraidos: number;
+  truncado: boolean;
+}
+
 export interface IMensaje {
   id: number;
   rol: RolMensaje;
@@ -21,6 +30,7 @@ export interface IMensaje {
   modelo_id: number | null;
   version_agente_id?: number | null;
   fuentes_web?: IFuenteWeb[];
+  archivos_adjuntos?: IArchivoAdjuntoChat[];
   creado_en: string | null;
 }
 

@@ -112,13 +112,19 @@ class ChatController extends Controller
             $request->session()->save();
         }
 
+        $archivosEntrada = $request->file('archivos');
+        $archivos = is_array($archivosEntrada)
+            ? array_values($archivosEntrada)
+            : ($archivosEntrada !== null ? [$archivosEntrada] : []);
+
         // responder() valida antes de devolver el generador: así un 403, 404,
         // 422 o 429 sale con su status y no dentro de un stream con 200
         $generador = $this->chatService->responder(
             usuarioId: $this->usuarioId($request),
             conversacionId: $id,
-            texto: (string) $request->validated('contenido'),
+            texto: (string) ($request->validated('contenido') ?? ''),
             buscarWeb: (bool) $request->validated('buscar_web', false),
+            archivos: $archivos,
         );
 
         return response()->eventStream(function () use ($generador) {

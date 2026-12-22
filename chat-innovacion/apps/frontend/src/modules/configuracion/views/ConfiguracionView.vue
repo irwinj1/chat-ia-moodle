@@ -5,7 +5,7 @@
       Define qué modelos existen en la plataforma y quién puede usarlos
     </p>
 
-    <v-tabs v-model="pestana" color="primary" class="mb-4">
+    <v-tabs v-model="pestana" color="primary" show-arrows class="mb-4">
       <v-tab v-if="puedeModelos" value="catalogo">
         <v-icon start>mdi-view-list-outline</v-icon>
         Modelos disponibles
@@ -60,36 +60,37 @@
               Todavía no hay modelos en el catálogo. Usa «Sincronizar con el proxy» para traerlos.
             </v-alert>
 
-            <v-data-table
-              v-else
-              :headers="cabecerasCatalogo"
-              :items="catalogo"
-              :loading="cargandoCatalogo"
-              item-value="id"
-              density="comfortable"
-              :items-per-page="25"
-            >
-              <template #[`item.activo`]="{ item }">
-                <v-switch
-                  :model-value="item.activo"
-                  color="primary"
-                  density="compact"
-                  hide-details
-                  :disabled="updateModelo.isPending.value"
-                  :aria-label="`Habilitar el modelo ${item.nombre}`"
-                  @update:model-value="alternarModelo(item, $event)"
-                />
-              </template>
+            <div v-else class="overflow-x-auto">
+              <v-data-table
+                :headers="cabecerasCatalogo"
+                :items="catalogo"
+                :loading="cargandoCatalogo"
+                item-value="id"
+                density="comfortable"
+                :items-per-page="25"
+              >
+                <template #[`item.activo`]="{ item }">
+                  <v-switch
+                    :model-value="item.activo"
+                    color="primary"
+                    density="compact"
+                    hide-details
+                    :disabled="updateModelo.isPending.value"
+                    :aria-label="`Habilitar el modelo ${item.nombre}`"
+                    @update:model-value="alternarModelo(item, $event)"
+                  />
+                </template>
 
-              <template #[`item.ventana_contexto`]="{ item }">
-                <span v-if="item.ventana_contexto">{{ item.ventana_contexto.toLocaleString("es-SV") }}</span>
-                <span v-else class="text-onSurfaceVariant">—</span>
-              </template>
+                <template #[`item.ventana_contexto`]="{ item }">
+                  <span v-if="item.ventana_contexto">{{ item.ventana_contexto.toLocaleString("es-SV") }}</span>
+                  <span v-else class="text-onSurfaceVariant">—</span>
+                </template>
 
-              <template #[`item.clave_modelo`]="{ item }">
-                <code class="clave">{{ item.clave_modelo }}</code>
-              </template>
-            </v-data-table>
+                <template #[`item.clave_modelo`]="{ item }">
+                  <code class="clave">{{ item.clave_modelo }}</code>
+                </template>
+              </v-data-table>
+            </div>
           </v-card-text>
         </v-card>
       </v-window-item>
@@ -103,7 +104,15 @@
               registren después. Las excepciones por persona se añaden en «Permisos por usuario».
             </p>
 
-            <v-btn-toggle v-model="rolElegido" color="primary" variant="outlined" divided mandatory class="mb-4 flex-wrap">
+            <v-btn-toggle
+              v-model="rolElegido"
+              color="primary"
+              base-color="onSurfaceVariant"
+              variant="outlined"
+              divided
+              mandatory
+              class="mb-4 flex-wrap"
+            >
               <v-btn v-for="rol in rolesCatalogo" :key="rol.codigo" :value="rol.codigo">
                 {{ rol.nombre }}
               </v-btn>
@@ -161,10 +170,10 @@
               <v-card-text>
                 <v-text-field
                   v-model="busqueda"
-                  label="Buscar usuario"
+                  placeholder="Buscar usuario…"
+                  aria-label="Buscar usuario"
                   prepend-inner-icon="mdi-magnify"
                   density="compact"
-                  variant="outlined"
                   hide-details
                   clearable
                   class="mb-3"

@@ -11,6 +11,12 @@
  * campos con relleno suave, sin marco duro y foco con halo.
  */
 
+/* ---------- Prevención de desbordamiento horizontal ---------- */
+html,
+body {
+  overflow-x: clip;
+}
+
 /* ---------- Tipografía ----------
  *
  * Sora es la tipografía de HubGOES. Vuetify fija Roboto en sus propias
@@ -26,6 +32,53 @@
   font-family: Sora, ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
+/* ---------- Títulos responsivos ----------
+ *
+ * Escala tipográfica fluida con `clamp()` para que los encabezados se adapten
+ * suavemente de móvil (320 px) a escritorio sin desbordar ni quedar gigantes
+ * en pantallas angostas. También se habilita salto de línea limpio en
+ * `v-card-title` (Vuetify aplica `white-space: nowrap` por defecto).
+ */
+.v-application h1,
+.v-application h2,
+.v-application h3,
+.v-application h4 {
+  overflow-wrap: break-word;
+  word-break: break-word;
+  text-wrap: balance;
+}
+
+.v-application .text-h4,
+.v-application .text-headline-large {
+  font-size: clamp(1.35rem, 1.05rem + 1.35vw, 2rem) !important;
+  line-height: 1.25 !important;
+}
+
+.v-application .text-h5,
+.v-application .text-headline-medium {
+  font-size: clamp(1.175rem, 1rem + 0.85vw, 1.55rem) !important;
+  line-height: 1.3 !important;
+}
+
+.v-application .text-h6,
+.v-application .text-headline-small {
+  font-size: clamp(1.025rem, 0.95rem + 0.45vw, 1.25rem) !important;
+  line-height: 1.35 !important;
+}
+
+.v-application .text-subtitle-1,
+.v-application .text-title-medium {
+  font-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.05rem) !important;
+  line-height: 1.4 !important;
+}
+
+.v-application .v-card-title {
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  line-height: 1.35;
+}
+
 /* ---------- Botones en píldora ----------
  *
  * En HubGOES no hay un solo control de esquinas rectas: botones, chips y
@@ -39,9 +92,49 @@
   font-weight: 500;
 }
 
+/* Los botones dentro de un v-btn-toggle conservan geometría de grupo */
+.v-application .v-btn-group .v-btn {
+  border-radius: 0;
+}
+
+.v-application .v-btn-group--horizontal .v-btn:first-child {
+  border-start-start-radius: 12px;
+  border-end-start-radius: 12px;
+}
+
+.v-application .v-btn-group--horizontal .v-btn:last-child {
+  border-start-end-radius: 12px;
+  border-end-end-radius: 12px;
+}
+
 /* Los de icono siguen siendo circulares, no píldoras alargadas */
 .v-application .v-btn--icon {
   border-radius: 50%;
+}
+
+/*
+ * En Vuetify 4, `.bg-primary` (en `@layer vuetify-utilities`) gana sobre
+ * `.v-btn--disabled` (`@layer vuetify-components`), lo que podía dejar texto
+ * blanco sobre un fondo claro al deshabilitar un botón `elevated` o `flat`.
+ * Aquí se garantiza contraste legible en claro y oscuro para botones
+ * deshabilitados y `outlined` sin color explícito.
+ */
+.v-application .v-btn--disabled.v-btn--variant-elevated,
+.v-application .v-btn--disabled.v-btn--variant-flat {
+  background-color: rgb(var(--v-theme-surfaceVariant)) !important;
+  color: rgb(var(--v-theme-onSurfaceVariant)) !important;
+  border: 1px solid rgb(var(--v-theme-outlineVariant)) !important;
+  opacity: 0.78 !important;
+}
+
+.v-application .v-btn--disabled.v-btn--variant-elevated .v-btn__overlay,
+.v-application .v-btn--disabled.v-btn--variant-flat .v-btn__overlay {
+  opacity: 0 !important;
+}
+
+.v-application .v-btn--variant-outlined:not([class*="text-"]) {
+  color: rgb(var(--v-theme-onSurface));
+  border-color: rgb(var(--v-theme-outline));
 }
 
 /* ---------- Tarjetas ----------
@@ -74,7 +167,8 @@
 .v-textarea .v-field,
 .v-select .v-field,
 .v-autocomplete .v-field,
-.v-combobox .v-field {
+.v-combobox .v-field,
+.v-file-input .v-field {
   border-radius: 0.75rem;
   background-color: rgb(var(--v-theme-surfaceVariant));
   box-shadow: inset 0 0 0 1px rgb(var(--v-theme-outlineVariant));
@@ -83,11 +177,21 @@
     background-color 0.18s;
 }
 
+.v-text-field .v-field__overlay,
+.v-textarea .v-field__overlay,
+.v-select .v-field__overlay,
+.v-autocomplete .v-field__overlay,
+.v-combobox .v-field__overlay,
+.v-file-input .v-field__overlay {
+  border-radius: inherit;
+}
+
 .v-text-field .v-field:hover,
 .v-textarea .v-field:hover,
 .v-select .v-field:hover,
 .v-autocomplete .v-field:hover,
-.v-combobox .v-field:hover {
+.v-combobox .v-field:hover,
+.v-file-input .v-field:hover {
   box-shadow: inset 0 0 0 1px rgb(var(--v-theme-outline));
 }
 
@@ -104,11 +208,13 @@
 .v-select .v-field:focus-within,
 .v-autocomplete .v-field:focus-within,
 .v-combobox .v-field:focus-within,
+.v-file-input .v-field:focus-within,
 .v-text-field .v-field--focused,
 .v-textarea .v-field--focused,
 .v-select .v-field--focused,
 .v-autocomplete .v-field--focused,
-.v-combobox .v-field--focused {
+.v-combobox .v-field--focused,
+.v-file-input .v-field--focused {
   box-shadow:
     inset 0 0 0 1px rgb(var(--v-theme-primary)),
     0 0 0 4px rgba(var(--v-theme-primary), 0.14);
@@ -117,11 +223,22 @@
 /*
  * El texto escrito usa el color del tema. Vuetify lo deja en negro al 87%,
  * que sobre el fondo oscuro del modo nocturno es ilegible.
+ *
+ * IMPORTANTE: no se fuerza `opacity: 1` sobre `.v-field input` de forma
+ * genérica. En Vuetify, los `<v-select>` y `<v-file-input>` mantienen su
+ * `<input>` nativo oculto con `opacity: 0` (el texto visible se muestra en
+ * `.v-select__selection-text` o `.v-field__input`); forzar `opacity: 1` lo
+ * volvía visible encima del valor renderizado, generando doble texto.
  */
 .v-field__input,
-.v-field__input input,
-.v-field input {
+.v-field__input textarea,
+.v-text-field .v-field__input input,
+.v-select__selection-text {
   color: rgb(var(--v-theme-onSurface));
+}
+
+.v-text-field .v-field__input,
+.v-textarea .v-field__input {
   opacity: 1;
 }
 
@@ -139,12 +256,23 @@
 
 /*
  * El placeholder de Vuetify nace con `opacity: .5`, que sobre el relleno
- * claro deja el texto por debajo del mínimo legible. El color ya está
- * calculado para cumplir AA, así que no debe atenuarse.
+ * claro deja el texto por debajo del mínimo legible. Solo se aplica cuando
+ * no hay label en reposo encima del campo (`--no-label` o `--active`) para
+ * evitar texto superpuesto.
  */
-.v-field__input::placeholder {
+.v-field--no-label .v-field__input::placeholder,
+.v-field--active .v-field__input::placeholder {
   color: rgb(var(--v-theme-placeholder));
   opacity: 1;
+}
+
+/* Rótulo limpio fuera del campo para formularios consistentes con HubGOES */
+.etiqueta-campo-form {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgb(var(--v-theme-onSurface));
 }
 
 /*
@@ -165,8 +293,18 @@
 /* ---------- Foco visible por teclado ----------
  *
  * Accesibilidad: quien navega con el tabulador tiene que ver dónde está.
+ * Los controles internos dentro de `.v-field` y `.compositor` omiten el
+ * `outline` cuadrado nativo porque su contenedor padre ya pinta el borde y
+ * halo redondeado mediante `:focus-within`.
  */
 :focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 2px;
+}
+
+.v-field input:focus-visible,
+.v-field textarea:focus-visible,
+.v-field__input:focus-visible,
+.compositor textarea:focus-visible {
+  outline: none;
 }

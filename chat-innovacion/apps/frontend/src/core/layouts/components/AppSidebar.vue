@@ -7,15 +7,16 @@
   -->
   <v-navigation-drawer
     v-if="menuRoutes.length > 1"
-    v-model="drawer"
-    :rail="railHandler"
-    permanent
+    v-model="drawerModel"
+    :rail="!isMobile && railHandler"
+    :permanent="!isMobile"
+    :temporary="isMobile"
     class="custom-rail-drawer"
     :class="{ 'has-scroll': hasScroll }"
     color="surfaceVariant"
-    :elevation="0"
+    :elevation="isMobile ? 4 : 0"
   >
-    <div v-if="!railHandler" class="d-flex justify-center py-4 px-3">
+    <div v-if="isMobile || !railHandler" class="d-flex justify-center py-4 px-3">
       <img
         v-if="aparienciaStore.logoPrincipalUrl"
         :src="aparienciaStore.logoPrincipalUrl"
@@ -63,15 +64,16 @@
 import { computed, ref, watch, onMounted, onUnmounted, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { storeToRefs } from "pinia";
+import { useDisplay } from "vuetify";
 import { useAppStore } from "@/stores/app";
 import { useAuthStore } from "@/stores/auth";
 import { useAparienciaStore } from "@/stores/apariencia";
 
 const appStore = useAppStore();
-const drawer = ref(true);
 const authStore = useAuthStore();
 const aparienciaStore = useAparienciaStore();
 const { menuRoutes } = storeToRefs(authStore);
+const { smAndDown } = useDisplay();
 
 const route = useRoute();
 const router = useRouter();
@@ -79,14 +81,23 @@ const openedGroups = ref<string[]>([]);
 const railHandler = computed(() => appStore.rail);
 const hasScroll = ref(false);
 
-const isMobile = computed(() => window.innerWidth <= 430);
+const isMobile = computed(() => smAndDown.value);
 
-// Función centralizada para navegar y asegurar el cierre del menú
+const drawerModel = computed({
+  get: () => (isMobile.value ? appStore.mobileDrawer : true),
+  set: (value: boolean) => {
+    if (isMobile.value) {
+      appStore.setMobileDrawer(value);
+    }
+  },
+});
+
+// Función centralizada para navegar y asegurar el cierre del menú en móvil
 const navigateTo = (uri: string) => {
   router.push(uri);
 
-  if (!railHandler.value && isMobile.value) {
-    appStore.toggleRail();
+  if (isMobile.value) {
+    appStore.setMobileDrawer(false);
   }
   openedGroups.value = [];
 };
@@ -169,18 +180,6 @@ watch(
 :deep(.v-list-item-title) {
   text-overflow: unset;
   white-space: normal;
-}
-
-@media screen and (max-width: 430px) {
-  .custom-rail-drawer.v-navigation-drawer--left.v-navigation-drawer {
-    position: fixed !important;
-    transform: translateX(0) !important;
-    width: 100% !important;
-    z-index: 100;
-  }
-  .custom-rail-drawer.v-navigation-drawer--left.v-navigation-drawer.v-navigation-drawer--rail {
-    transform: translateX(-100%) !important;
-  }
 }
 
 :deep(.v-list-item__prepend > .v-badge .v-icon),

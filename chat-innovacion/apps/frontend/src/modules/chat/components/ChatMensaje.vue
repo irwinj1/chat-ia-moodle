@@ -15,7 +15,25 @@
              markdown-it con html:false + DOMPurify (ai/proyecto/excepciones.md) -->
         <!-- eslint-disable-next-line vue/no-v-html -->
         <div v-if="!esUsuario" class="markdown" v-html="htmlSeguro"></div>
-        <p v-else class="mb-0 texto-usuario">{{ mensaje.contenido }}</p>
+        <template v-else>
+          <div v-if="adjuntos.length > 0" class="adjuntos-mensaje mb-2">
+            <v-chip
+              v-for="(archivo, indice) in adjuntos"
+              :key="`${archivo.nombre}-${indice}`"
+              size="small"
+              variant="tonal"
+              color="primary"
+            >
+              <v-icon start size="15">{{ iconoArchivo(archivo.extension) }}</v-icon>
+              <span class="adjunto-nombre">{{ archivo.nombre }}</span>
+              <span class="ml-1 text-caption" style="opacity: 0.78">({{ formatearTamano(archivo.tamano_bytes) }})</span>
+              <span v-if="archivo.truncado" class="ml-1 text-caption" title="Se analizó un extracto del archivo">
+                · extracto
+              </span>
+            </v-chip>
+          </div>
+          <p class="mb-0 texto-usuario">{{ mensaje.contenido }}</p>
+        </template>
 
         <div v-if="generando" class="d-flex align-center ga-2 mt-2">
           <span class="cursor-escritura"></span>
@@ -76,6 +94,25 @@ const props = defineProps<{
 
 const esUsuario = computed(() => props.mensaje.rol === "usuario");
 const htmlSeguro = computed(() => renderizarMarkdown(props.mensaje.contenido));
+const adjuntos = computed(() => props.mensaje.archivos_adjuntos ?? []);
+
+const iconoArchivo = (extension: string): string => {
+  const ext = extension.toLowerCase();
+  if (ext === "pdf") return "mdi-file-pdf-box";
+  if (ext === "docx") return "mdi-file-word-outline";
+  if (ext === "xlsx" || ext === "csv" || ext === "tsv") return "mdi-file-excel-outline";
+  if (ext === "pptx") return "mdi-file-powerpoint-outline";
+  if (["json", "xml", "yaml", "yml", "sql", "php", "js", "ts", "py", "java", "css", "html"].includes(ext)) {
+    return "mdi-file-code-outline";
+  }
+  return "mdi-file-document-outline";
+};
+
+const formatearTamano = (bytes: number): string => {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
 
 const fuentesSeguras = computed(() =>
   (props.mensaje.fuentes_web ?? [])
@@ -187,6 +224,19 @@ const copiar = async () => {
   word-break: break-word;
 }
 
+.adjuntos-mensaje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adjunto-nombre {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* El pie solo aparece al pasar por encima: no compite con la lectura */
 .pie {
   opacity: 0;
@@ -217,6 +267,29 @@ const copiar = async () => {
   .cursor-escritura {
     animation: none;
   }
+}
+
+.markdown :deep(h1),
+.markdown :deep(h2),
+.markdown :deep(h3),
+.markdown :deep(h4) {
+  line-height: 1.3;
+  font-weight: 600;
+  margin: 0.9rem 0 0.45rem;
+  overflow-wrap: break-word;
+}
+
+.markdown :deep(h1) {
+  font-size: clamp(1.2rem, 1.05rem + 0.65vw, 1.45rem);
+}
+
+.markdown :deep(h2) {
+  font-size: clamp(1.1rem, 1rem + 0.45vw, 1.25rem);
+}
+
+.markdown :deep(h3),
+.markdown :deep(h4) {
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.1rem);
 }
 
 .markdown :deep(p) {
@@ -258,6 +331,9 @@ const copiar = async () => {
 }
 
 .markdown :deep(table) {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
   border-collapse: collapse;
   margin-bottom: 0.75rem;
   width: 100%;
@@ -329,5 +405,21 @@ const copiar = async () => {
 .fuente-dominio {
   color: rgb(var(--v-theme-onSurfaceVariant));
   font-size: 0.75rem;
+}
+
+@media (hover: none) {
+  .pie {
+    opacity: 1;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .fila-mensaje {
+    padding: 14px 0;
+  }
+
+  .contenido-fila {
+    gap: 10px;
+  }
 }
 </style>

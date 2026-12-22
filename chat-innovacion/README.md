@@ -164,8 +164,9 @@ Cada app tiene su propio `.env` (no hay `.env` en la raíz):
   |---|---|---|
   | `APP_TIMEZONE` | `America/El_Salvador` | Hora con la que se guardan y calculan las fechas |
   | `APP_LOCALE` | `es` | Mensajes de validación en español (`lang/es`) |
-  | `JWT_TTL` | `60` | Minutos de vigencia del token (duración de la sesión) |
-  | `JWT_REFRESH_TTL` | `1440` | Minutos (1 día) durante los que un token vencido aún puede renovarse |
+  | `JWT_TTL` | `60` | Minutos de vigencia del access token antes de renovarse en segundo plano |
+  | `JWT_REFRESH_TTL` | `10080` | Minutos (7 días) durante los que un token vencido aún puede renovarse |
+  | `JWT_BLACKLIST_GRACE_PERIOD` | `15` | Segundos de gracia para peticiones concurrentes durante un refresh |
   | `CACHE_STORE` / `QUEUE_CONNECTION` | `database` | Cambiar a `redis` solo si se levanta el perfil `redis` |
 
   > Si ya tenías un `apps/backend/.env` de una versión anterior, no se actualiza solo: agrega estas variables o bórralo y reinicia el backend (`docker compose restart backend`) para que se regenere.

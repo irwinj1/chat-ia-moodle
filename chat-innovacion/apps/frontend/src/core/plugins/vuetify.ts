@@ -38,6 +38,9 @@ const vuetify = createVuetify({
     VTextField: { variant: "solo-filled", flat: true, density: "comfortable" },
     VTextarea: { variant: "solo-filled", flat: true, density: "comfortable" },
     VSelect: { variant: "solo-filled", flat: true, density: "comfortable" },
+    VAutocomplete: { variant: "solo-filled", flat: true, density: "comfortable" },
+    VCombobox: { variant: "solo-filled", flat: true, density: "comfortable" },
+    VFileInput: { variant: "solo-filled", flat: true, density: "comfortable" },
   },
   icons: {
     defaultSet: "mdi",

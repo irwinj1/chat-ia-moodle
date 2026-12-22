@@ -1,15 +1,21 @@
 <template>
   <v-dialog :model-value="show" max-width="960" scrollable @update:model-value="emit('update:show', $event)">
     <v-card rounded="xl" color="surface">
-      <v-card-title class="d-flex align-center justify-space-between pa-4">
-        <div class="d-flex align-center ga-2">
-          <v-icon color="primary">mdi-robot-outline</v-icon>
+      <v-card-title class="d-flex align-start justify-space-between ga-2 pa-4">
+        <div class="d-flex align-center ga-2 min-w-0">
+          <v-icon color="primary" class="flex-shrink-0">mdi-robot-outline</v-icon>
           <span class="text-h6 text-onSurface">Centro de Agentes, Aprobaciones y Workspace</span>
         </div>
-        <v-btn icon="mdi-close" variant="text" aria-label="Cerrar centro de agentes" @click="emit('update:show', false)" />
+        <v-btn
+          icon="mdi-close"
+          variant="text"
+          class="flex-shrink-0"
+          aria-label="Cerrar centro de agentes"
+          @click="emit('update:show', false)"
+        />
       </v-card-title>
 
-      <v-tabs v-model="pestana" color="primary" class="px-4">
+      <v-tabs v-model="pestana" color="primary" show-arrows class="px-2 px-sm-4">
         <v-tab value="aprobaciones">Aprobaciones ({{ aprobacionesPendientes.length }})</v-tab>
         <v-tab value="evaluaciones">Evaluaciones IA ({{ evaluaciones.length }})</v-tab>
         <v-tab value="ejecuciones">Ejecuciones ({{ ejecuciones.length }})</v-tab>
@@ -104,23 +110,31 @@
           <v-window-item value="workspace">
             <div class="mb-4">
               <p class="text-subtitle-2 text-onSurface mb-2">Guardar memoria privada del docente</p>
-              <div class="d-flex flex-wrap ga-2 align-center">
-                <v-text-field
-                  v-model="nuevaClave"
-                  placeholder="Clave (ej. estilo_rubrica)"
-                  aria-label="Clave de memoria"
-                  density="compact"
-                  hide-details
-                />
-                <v-text-field
-                  v-model="nuevoContenido"
-                  placeholder="Contenido de la memoria"
-                  aria-label="Contenido de memoria"
-                  density="compact"
-                  hide-details
-                />
-                <v-btn color="primary" variant="flat" :loading="procesando" @click="agregarMemoria">Guardar</v-btn>
-              </div>
+              <v-row dense align="center">
+                <v-col cols="12" sm="5">
+                  <v-text-field
+                    v-model="nuevaClave"
+                    placeholder="Clave (ej. estilo_rubrica)"
+                    aria-label="Clave de memoria"
+                    density="compact"
+                    hide-details
+                  />
+                </v-col>
+                <v-col cols="12" sm="5">
+                  <v-text-field
+                    v-model="nuevoContenido"
+                    placeholder="Contenido de la memoria"
+                    aria-label="Contenido de memoria"
+                    density="compact"
+                    hide-details
+                  />
+                </v-col>
+                <v-col cols="12" sm="2">
+                  <v-btn color="primary" variant="flat" block :loading="procesando" @click="agregarMemoria">
+                    Guardar
+                  </v-btn>
+                </v-col>
+              </v-row>
             </div>
 
             <p class="text-subtitle-2 text-onSurface mb-2">Memorias guardadas ({{ memorias.length }})</p>
@@ -206,6 +220,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { useQueryClient } from "@tanstack/vue-query";
 import {
   aprobarAccionAgente,
   cancelarEjecucionAgente,
@@ -238,6 +253,7 @@ import type { IMoodleGradeEvaluation } from "@/modules/moodle/types/IMoodle";
 
 const props = defineProps<{ show: boolean }>();
 const emit = defineEmits<{ (_e: "update:show", _value: boolean): void }>();
+const queryClient = useQueryClient();
 
 const pestana = ref("aprobaciones");
 const procesando = ref(false);
@@ -297,10 +313,15 @@ const ejecutarConFeedback = async (fn: () => Promise<void>, exito: string) => {
   try {
     await fn();
     mensajeExito.value = exito;
-    await cargarTodo();
-  } catch {
-    mensajeError.value = "Ocurrió un error al procesar la solicitud.";
+  } catch (err: unknown) {
+    const detalle = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+    mensajeError.value = detalle || "Ocurrió un error al procesar la solicitud.";
   } finally {
+    await Promise.all([
+      cargarTodo(),
+      queryClient.invalidateQueries({ queryKey: ["mensajes"] }),
+      queryClient.invalidateQueries({ queryKey: ["conversaciones"] }),
+    ]);
     procesando.value = false;
   }
 };

@@ -69,12 +69,12 @@
       </v-data-table>
     </div>
 
-    <div class="paginacion-tabla d-flex flex-column flex-sm-row ga-3 ga-sm-0 justify-center align-center my-8">
+    <div class="paginacion-tabla d-flex flex-column flex-sm-row flex-wrap ga-3 ga-sm-2 justify-center align-center my-6 px-3">
       <v-btn
         v-if="!mobile"
         variant="outlined"
         class="mx-2"
-        color="outline"
+        color="onSurfaceVariant"
         @click="goToBeginning"
         :disabled="tableState.page === 1"
       >
@@ -99,18 +99,18 @@
         v-if="!mobile"
         variant="outlined"
         class="mx-2"
-        color="outline"
+        color="onSurfaceVariant"
         @click="goToEnd"
         :disabled="pagesLength === tableState.page || pagesLength === 0"
       >
         <span class="text-none">Final</span>
       </v-btn>
 
-      <div>
+      <div style="min-width: 84px">
         <v-select
-          variant="outlined"
           v-model="tableState.perPage"
           :items="[5, 10, 15, 20, 25]"
+          aria-label="Elementos por página"
           hide-details
           density="compact"
         />

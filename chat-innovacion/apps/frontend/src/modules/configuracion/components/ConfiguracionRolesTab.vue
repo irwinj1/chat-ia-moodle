@@ -121,8 +121,8 @@
               <template #content>
                 <v-text-field
                   v-model="nuevoForm.nombre"
-                  variant="outlined"
                   placeholder="Ej. Jefe de Departamento"
+                  aria-label="Nombre del rol"
                   :error-messages="errorNuevoNombre"
                 />
               </template>
@@ -133,9 +133,9 @@
               <template #content>
                 <v-textarea
                   v-model="nuevoForm.descripcion"
-                  variant="outlined"
                   rows="2"
                   placeholder="Qué puede ver o gestionar este rol"
+                  aria-label="Descripción del rol"
                 />
               </template>
             </AppInputWrapper>
@@ -148,10 +148,11 @@
                   :items="permisos"
                   item-title="nombre"
                   item-value="id"
+                  placeholder="Selecciona los permisos iniciales"
+                  aria-label="Permisos iniciales"
                   multiple
                   chips
                   closable-chips
-                  variant="outlined"
                 />
               </template>
             </AppInputWrapper>

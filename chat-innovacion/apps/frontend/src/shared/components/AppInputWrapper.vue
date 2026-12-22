@@ -1,7 +1,11 @@
 <!-- eslint-disable vuejs-accessibility/label-has-for -->
 <template>
   <div class="d-flex flex-column">
-    <label v-show="props.label !== ''" class="font-weight-regular mb-3 cursor-pointer align-self-start" :for="props.id">
+    <label
+      v-show="props.label !== ''"
+      class="text-body-2 font-weight-medium text-onSurface mb-2 cursor-pointer align-self-start"
+      :for="props.id"
+    >
       {{ props.label }}
     </label>
 

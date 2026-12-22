@@ -1,6 +1,18 @@
 <template>
   <div class="cabecera">
     <div class="d-flex align-end flex-wrap ga-3 contenido">
+      <v-btn
+        class="boton-historial-movil"
+        variant="tonal"
+        color="primary"
+        size="small"
+        prepend-icon="mdi-forum-outline"
+        aria-label="Abrir historial de conversaciones"
+        @click="emit('abrir-historial')"
+      >
+        Conversaciones
+      </v-btn>
+
       <!--
         Es un <span>, no un <label for>: Vuetify no pone el id en el <input>
         real, así que el `for` apuntaría a un wrapper y el lector de pantalla
@@ -106,6 +118,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (_e: "update:modeloId", _id: number): void;
   (_e: "update:agenteId", _id: number | null): void;
+  (_e: "abrir-historial"): void;
 }>();
 
 const sinModelos = computed(() => props.modelos.length === 0);
@@ -266,5 +279,32 @@ const opcionesAgentes = computed<IOpcionAgente[]>(() => {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.boton-historial-movil {
+  display: none;
+}
+
+@media screen and (max-width: 960px) {
+  .boton-historial-movil {
+    display: inline-flex;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .cabecera {
+    padding: 10px 0;
+  }
+
+  .bloque-modelo {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .selector-modelo {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
 }
 </style>

@@ -1,26 +1,36 @@
 <template>
   <div class="d-flex pantalla-chat">
+    <div
+      v-if="barraAbierta"
+      class="telon-movil"
+      aria-hidden="true"
+      @click="barraAbierta = false"
+    />
+
     <ChatBarraConversaciones
       :conversaciones="conversaciones"
       :seleccionada="conversacionId"
       :cargando="cargandoConversaciones"
+      :abierta="barraAbierta"
       @seleccionar="seleccionar"
       @nueva="abrirNueva"
       @eliminar="confirmarBorrado"
-      @gestionar-moodle="dialogoMoodle = true"
-      @gestionar-agentes="dialogoAgentes = true"
+      @gestionar-moodle="abrirMoodle"
+      @gestionar-agentes="abrirAgentes"
+      @cerrar="barraAbierta = false"
     />
 
     <section class="d-flex flex-column flex-grow-1 area-chat">
       <ChatSelectores
         v-model:modelo-id="modeloId"
-        v-model:agente-id="agenteId"
+        :agente-id="agenteId"
         :modelos="modelos"
         :modelo-conversacion="modeloDeLaConversacion"
         :agentes="agentes"
         :agente-conversacion="agenteDeLaConversacion"
-        :agente-bloqueado="conversacionId !== null"
         :bloqueado="generando"
+        @update:agente-id="cambiarAgente"
+        @abrir-historial="barraAbierta = true"
       />
 
       <div ref="contenedorMensajes" class="flex-grow-1 overflow-y-auto">
@@ -119,6 +129,7 @@ const contenedorMensajes = ref<HTMLElement | null>(null);
 const dialogoBorrado = ref(false);
 const dialogoMoodle = ref(false);
 const dialogoAgentes = ref(false);
+const barraAbierta = ref(false);
 const conversacionABorrar = ref<IConversacion | null>(null);
 
 const paramsConversaciones = ref({ page: 1, per_page: 50 });
@@ -197,6 +208,7 @@ const seleccionar = (id: number) => {
   if (generando.value) return;
 
   conversacionId.value = id;
+  barraAbierta.value = false;
 
   const conversacion = conversaciones.value.find((c) => c.id === id);
   if (conversacion) {
@@ -209,13 +221,36 @@ const abrirNueva = () => {
   if (generando.value) return;
   conversacionId.value = null;
   agenteId.value = null;
+  barraAbierta.value = false;
+};
+
+const abrirMoodle = () => {
+  barraAbierta.value = false;
+  dialogoMoodle.value = true;
+};
+
+const abrirAgentes = () => {
+  barraAbierta.value = false;
+  dialogoAgentes.value = true;
+};
+
+const cambiarAgente = async (nuevoAgenteId: number | null) => {
+  if (generando.value) return;
+  agenteId.value = nuevoAgenteId;
+
+  if (conversacionId.value !== null) {
+    await updateConversacion.mutateAsync({
+      id: conversacionId.value,
+      agente_id: nuevoAgenteId,
+    });
+  }
 };
 
 /**
  * Si no hay conversación abierta, la primera pregunta la crea. Así el usuario
  * escribe directamente sin un paso previo de "crear conversación".
  */
-const enviarMensaje = async (texto: string) => {
+const enviarMensaje = async (texto: string, archivos: File[] = []) => {
   if (modeloId.value === null) return;
 
   if (conversacionId.value === null) {
@@ -225,18 +260,21 @@ const enviarMensaje = async (texto: string) => {
     });
     conversacionId.value = creada.data.id;
   } else {
-    // Si el usuario cambió el selector de modelo dentro de una conversación ya creada,
+    // Si el usuario cambió el modelo o el asistente dentro de una conversación ya creada,
     // persistirlo en el backend antes de enviar el mensaje.
     const actual = conversaciones.value.find((c) => c.id === conversacionId.value);
-    if (actual && actual.modelo_id !== modeloId.value) {
+    const cambioModelo = actual && actual.modelo_id !== modeloId.value;
+    const cambioAgente = actual && (actual.agente_id ?? null) !== (agenteId.value ?? null);
+    if (cambioModelo || cambioAgente) {
       await updateConversacion.mutateAsync({
         id: conversacionId.value,
-        modelo_id: modeloId.value,
+        ...(cambioModelo ? { modelo_id: modeloId.value } : {}),
+        ...(cambioAgente ? { agente_id: agenteId.value } : {}),
       });
     }
   }
 
-  enviar(conversacionId.value, texto, buscarWeb.value);
+  enviar(conversacionId.value, texto, buscarWeb.value, archivos);
 };
 
 const detenerGeneracion = async () => {
@@ -276,6 +314,7 @@ const eliminarConversacion = async () => {
  * blanca al pie cuando la barra medía otra cosa.
  */
 .pantalla-chat {
+  position: relative;
   height: 100%;
   overflow: hidden;
   background-color: rgb(var(--v-theme-surface));
@@ -288,6 +327,10 @@ const eliminarConversacion = async () => {
    */
   --ancho-columna: 768px;
   --margen-columna: 24px;
+}
+
+.telon-movil {
+  display: none;
 }
 
 .area-chat {
@@ -358,8 +401,26 @@ const eliminarConversacion = async () => {
 }
 
 @media screen and (max-width: 960px) {
+  .telon-movil {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background-color: rgba(5, 28, 71, 0.45);
+  }
+
   .sugerencias {
     max-width: 100%;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .pantalla-chat {
+    --margen-columna: 14px;
+  }
+
+  .pantalla-vacia {
+    padding: 16px;
   }
 }
 </style>

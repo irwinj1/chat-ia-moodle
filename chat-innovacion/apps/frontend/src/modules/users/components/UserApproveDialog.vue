@@ -24,10 +24,11 @@
                   :items="rolesDisponibles"
                   item-title="nombre"
                   item-value="id"
+                  placeholder="Selecciona uno o varios roles"
+                  aria-label="Roles asignados"
                   multiple
                   chips
                   closable-chips
-                  variant="outlined"
                   density="comfortable"
                   :error-messages="errorRoles"
                   hint="Puedes asignar uno o varios roles (ej. Docente, Estudiante, Coordinador de Carrera)"
@@ -45,16 +46,17 @@
                   :items="permisosDisponibles"
                   item-title="nombre"
                   item-value="id"
+                  placeholder="Sin permisos adicionales"
+                  aria-label="Permisos adicionales directos"
                   multiple
                   chips
                   closable-chips
-                  variant="outlined"
                   density="comfortable"
                   hint="Permisos extra que se suman a los que ya otorga cada rol"
                   persistent-hint
                 >
                   <template #item="{ props: itemProps, item }">
-                    <v-list-item v-bind="itemProps" :subtitle="item.raw?.codigo" />
+                    <v-list-item v-bind="itemProps" :subtitle="item.codigo" />
                   </template>
                 </v-select>
               </template>
@@ -69,10 +71,11 @@
                   :items="modelosActivos"
                   item-title="nombre"
                   item-value="id"
+                  placeholder="Solo modelos del rol"
+                  aria-label="Modelos de IA adicionales"
                   multiple
                   chips
                   closable-chips
-                  variant="outlined"
                   density="comfortable"
                   hint="Se suman a los modelos asignados a sus roles"
                   persistent-hint
@@ -89,10 +92,11 @@
                   :items="gruposActivos"
                   item-title="nombre"
                   item-value="id"
+                  placeholder="Sin grupos específicos"
+                  aria-label="Grupos de agentes"
                   multiple
                   chips
                   closable-chips
-                  variant="outlined"
                   density="comfortable"
                   hint="Segmenta qué agentes educativos verá el usuario"
                   persistent-hint
@@ -107,9 +111,9 @@
                 <v-text-field
                   v-model="form.virtual_key"
                   type="password"
-                  variant="outlined"
                   density="comfortable"
                   placeholder="sk-..."
+                  aria-label="LiteLLM Virtual Key personal"
                   hint="Se guarda cifrada y nunca vuelve a mostrarse"
                   persistent-hint
                 />
@@ -177,7 +181,7 @@ const permisosDisponibles = computed(() =>
 );
 
 const modelosActivos = computed(() => (datosModelos.value?.data ?? []).filter((m) => m.activo));
-const gruposActivos = computed(() => (datosGrupos.value?.data ?? []).filter((g) => g.activo));
+const gruposActivos = computed(() => (datosGrupos.value ?? []).filter((g) => g.activo));
 
 const form = reactive({
   rol_ids: [] as number[],

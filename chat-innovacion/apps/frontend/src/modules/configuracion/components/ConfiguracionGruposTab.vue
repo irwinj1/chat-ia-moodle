@@ -97,10 +97,10 @@
                 <div class="d-flex flex-wrap align-center ga-3 mb-2">
                   <v-text-field
                     v-model="busquedaUsuario"
-                    label="Buscar usuario"
+                    placeholder="Buscar usuario…"
+                    aria-label="Buscar usuario"
                     prepend-inner-icon="mdi-magnify"
                     density="compact"
-                    variant="outlined"
                     hide-details
                     clearable
                     class="flex-grow-1"
@@ -127,16 +127,38 @@
       </v-card>
     </v-col>
 
-    <v-dialog v-model="dialogoNuevo" max-width="480">
+    <v-dialog v-model="dialogoNuevo" max-width="480" scrollable>
       <v-card rounded="xl" color="surface">
         <v-card-title class="pa-4 text-h6 text-onSurface">Crear grupo</v-card-title>
         <v-card-text class="pa-4 pt-0">
-          <v-text-field v-model="nuevoNombre" label="Nombre (ej. Docentes)" variant="outlined" density="comfortable" class="mb-3" />
-          <v-text-field v-model="nuevaDescripcion" label="Descripción (opcional)" variant="outlined" density="comfortable" />
+          <div class="mb-3">
+            <AppInputWrapper id="grupo-nombre" label="Nombre">
+              <template #content>
+                <v-text-field
+                  v-model="nuevoNombre"
+                  placeholder="Ej. Docentes"
+                  aria-label="Nombre del grupo"
+                  density="comfortable"
+                  hide-details
+                />
+              </template>
+            </AppInputWrapper>
+          </div>
+          <AppInputWrapper id="grupo-descripcion" label="Descripción (opcional)">
+            <template #content>
+              <v-text-field
+                v-model="nuevaDescripcion"
+                placeholder="Breve descripción del grupo"
+                aria-label="Descripción del grupo"
+                density="comfortable"
+                hide-details
+              />
+            </template>
+          </AppInputWrapper>
         </v-card-text>
-        <v-card-actions class="pa-4 pt-0">
+        <v-card-actions class="pa-4 pt-0 flex-wrap ga-2">
           <v-spacer />
-          <v-btn variant="text" @click="dialogoNuevo = false">Cancelar</v-btn>
+          <v-btn variant="text" color="onSurfaceVariant" @click="dialogoNuevo = false">Cancelar</v-btn>
           <v-btn color="primary" variant="flat" :loading="guardando" :disabled="!nuevoNombre.trim()" @click="guardarNuevoGrupo">
             Crear
           </v-btn>

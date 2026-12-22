@@ -102,10 +102,10 @@ return [
     */
 
     /*
-    | Lo decide config/acceso.php: la duración de la sesión es un único valor
-    | (SESSION_TTL_MINUTES) y no dos que haya que mantener sincronizados.
+    | Duración del access token en minutos. Usa JWT_TTL (o SESSION_TTL_MINUTES
+    | como respaldo si el entorno aún usa la variable anterior).
     */
-    'ttl' => (int) env('SESSION_TTL_MINUTES', 30),
+    'ttl' => (int) env('JWT_TTL', env('SESSION_TTL_MINUTES', 60)),
 
     /*
     |--------------------------------------------------------------------------
@@ -125,11 +125,11 @@ return [
     */
 
     /*
-    | Igual que ttl: el interceptor de Axios renueva el token vencido sin
-    | avisar, así que es este valor el que decide cuándo el usuario vuelve al
-    | login. Si fuera mayor que ttl, la sesión duraría de más.
+    | Ventana (en minutos) durante la cual un access token vencido puede
+    | renovarse vía POST /api/auth/refresh. Es independiente de `ttl` para que
+    | el interceptor de Axios pueda renovar la sesión sin desloguear al usuario.
     */
-    'refresh_ttl' => (int) env('SESSION_TTL_MINUTES', 30),
+    'refresh_ttl' => (int) env('JWT_REFRESH_TTL', 10080),
 
     /*
     |--------------------------------------------------------------------------
@@ -241,7 +241,7 @@ return [
     |
     */
 
-    'blacklist_grace_period' => env('JWT_BLACKLIST_GRACE_PERIOD', 0),
+    'blacklist_grace_period' => (int) env('JWT_BLACKLIST_GRACE_PERIOD', 15),
 
     /*
     |--------------------------------------------------------------------------

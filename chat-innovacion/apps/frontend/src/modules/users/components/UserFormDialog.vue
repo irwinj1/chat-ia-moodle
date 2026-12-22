@@ -16,7 +16,8 @@
               <template #content>
                 <v-text-field
                   v-model="form.nombre"
-                  variant="outlined"
+                  placeholder="Nombre completo"
+                  aria-label="Nombre"
                   :error-messages="getErrorMessages(v$.nombre)"
                   @blur="v$.nombre.$touch()"
                 />
@@ -29,7 +30,8 @@
                 <v-text-field
                   v-model="form.email"
                   type="email"
-                  variant="outlined"
+                  placeholder="correo@institucion.edu"
+                  aria-label="Email"
                   :error-messages="getErrorMessages(v$.email)"
                   @blur="v$.email.$touch()"
                 />
@@ -44,10 +46,11 @@
                   :items="rolesDisponibles"
                   item-title="nombre"
                   item-value="id"
+                  placeholder="Selecciona uno o varios roles"
+                  aria-label="Roles"
                   multiple
                   chips
                   closable-chips
-                  variant="outlined"
                   :hint="hintRol"
                   persistent-hint
                   :disabled="esMiPropioUsuario"
@@ -63,16 +66,17 @@
                   :items="permisosDisponibles"
                   item-title="nombre"
                   item-value="id"
+                  placeholder="Sin permisos adicionales"
+                  aria-label="Permisos adicionales directos"
                   multiple
                   chips
                   closable-chips
-                  variant="outlined"
                   hint="Se suman a los permisos heredados de los roles seleccionados"
                   persistent-hint
                   :disabled="esMiPropioUsuario"
                 >
                   <template #item="{ props: itemProps, item }">
-                    <v-list-item v-bind="itemProps" :subtitle="item.raw?.codigo" />
+                    <v-list-item v-bind="itemProps" :subtitle="item.codigo" />
                   </template>
                 </v-select>
               </template>
@@ -97,7 +101,8 @@
                 <v-text-field
                   v-model="form.password"
                   type="password"
-                  variant="outlined"
+                  placeholder="Mínimo 6 caracteres"
+                  aria-label="Contraseña"
                   :error-messages="getErrorMessages(v$.password)"
                   @blur="v$.password.$touch()"
                 />

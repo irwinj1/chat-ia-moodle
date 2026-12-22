@@ -29,24 +29,32 @@
           </p>
           <v-row class="mb-2">
             <v-col cols="12" md="6">
-              <v-text-field
-                v-model="form.nombre_plataforma"
-                label="Nombre de la plataforma"
-                variant="outlined"
-                density="comfortable"
-                counter="120"
-                maxlength="120"
-              />
+              <AppInputWrapper id="apariencia-plataforma" label="Nombre de la plataforma">
+                <template #content>
+                  <v-text-field
+                    v-model="form.nombre_plataforma"
+                    placeholder="Ej. Asistente IA Institucional"
+                    aria-label="Nombre de la plataforma"
+                    density="comfortable"
+                    counter="120"
+                    maxlength="120"
+                  />
+                </template>
+              </AppInputWrapper>
             </v-col>
             <v-col cols="12" md="6">
-              <v-text-field
-                v-model="form.nombre_institucion"
-                label="Nombre de la institución"
-                variant="outlined"
-                density="comfortable"
-                counter="180"
-                maxlength="180"
-              />
+              <AppInputWrapper id="apariencia-institucion" label="Nombre de la institución">
+                <template #content>
+                  <v-text-field
+                    v-model="form.nombre_institucion"
+                    placeholder="Ej. Universidad / Institución"
+                    aria-label="Nombre de la institución"
+                    density="comfortable"
+                    counter="180"
+                    maxlength="180"
+                  />
+                </template>
+              </AppInputWrapper>
             </v-col>
           </v-row>
 
@@ -80,8 +88,8 @@
                 <v-file-input
                   v-model="archivoLogo"
                   label="Subir logo (PNG, JPG, WEBP)"
-                  accept="image/png,image/jpeg,image/webp,image/gif"
-                  variant="outlined"
+                  single-line
+                  v-bind="{ accept: 'image/png,image/jpeg,image/webp,image/gif' }"
                   density="compact"
                   prepend-icon=""
                   prepend-inner-icon="mdi-upload"
@@ -117,8 +125,8 @@
                 <v-file-input
                   v-model="archivoLogin"
                   label="Subir imagen (PNG, JPG, WEBP)"
-                  accept="image/png,image/jpeg,image/webp,image/gif"
-                  variant="outlined"
+                  single-line
+                  v-bind="{ accept: 'image/png,image/jpeg,image/webp,image/gif' }"
                   density="compact"
                   prepend-icon=""
                   prepend-inner-icon="mdi-upload"
@@ -134,51 +142,71 @@
           </p>
           <v-row class="mb-2">
             <v-col cols="12">
-              <v-text-field
-                v-model="form.login_panel_titulo"
-                label="Título del panel izquierdo"
-                variant="outlined"
-                density="comfortable"
-                maxlength="140"
-              />
+              <AppInputWrapper id="login-panel-titulo" label="Título del panel izquierdo">
+                <template #content>
+                  <v-text-field
+                    v-model="form.login_panel_titulo"
+                    placeholder="Título principal del panel lateral"
+                    aria-label="Título del panel izquierdo"
+                    density="comfortable"
+                    maxlength="140"
+                  />
+                </template>
+              </AppInputWrapper>
             </v-col>
             <v-col cols="12">
-              <v-textarea
-                v-model="form.login_panel_subtitulo"
-                label="Descripción del panel izquierdo"
-                variant="outlined"
-                density="comfortable"
-                rows="2"
-                maxlength="300"
-              />
+              <AppInputWrapper id="login-panel-subtitulo" label="Descripción del panel izquierdo">
+                <template #content>
+                  <v-textarea
+                    v-model="form.login_panel_subtitulo"
+                    placeholder="Descripción breve del panel lateral"
+                    aria-label="Descripción del panel izquierdo"
+                    density="comfortable"
+                    rows="2"
+                    maxlength="300"
+                  />
+                </template>
+              </AppInputWrapper>
             </v-col>
             <v-col cols="12" md="6">
-              <v-text-field
-                v-model="form.login_form_titulo"
-                label="Título del formulario de acceso"
-                variant="outlined"
-                density="comfortable"
-                maxlength="140"
-              />
+              <AppInputWrapper id="login-form-titulo" label="Título del formulario de acceso">
+                <template #content>
+                  <v-text-field
+                    v-model="form.login_form_titulo"
+                    placeholder="Ej. Inicia sesión"
+                    aria-label="Título del formulario de acceso"
+                    density="comfortable"
+                    maxlength="140"
+                  />
+                </template>
+              </AppInputWrapper>
             </v-col>
             <v-col cols="12" md="6">
-              <v-text-field
-                v-model="form.login_boton_texto"
-                label="Texto del botón principal"
-                variant="outlined"
-                density="comfortable"
-                maxlength="80"
-              />
+              <AppInputWrapper id="login-boton-texto" label="Texto del botón principal">
+                <template #content>
+                  <v-text-field
+                    v-model="form.login_boton_texto"
+                    placeholder="Ej. Continuar"
+                    aria-label="Texto del botón principal"
+                    density="comfortable"
+                    maxlength="80"
+                  />
+                </template>
+              </AppInputWrapper>
             </v-col>
             <v-col cols="12">
-              <v-textarea
-                v-model="form.login_form_subtitulo"
-                label="Subtítulo del formulario de acceso"
-                variant="outlined"
-                density="comfortable"
-                rows="2"
-                maxlength="300"
-              />
+              <AppInputWrapper id="login-form-subtitulo" label="Subtítulo del formulario de acceso">
+                <template #content>
+                  <v-textarea
+                    v-model="form.login_form_subtitulo"
+                    placeholder="Instrucciones breves para iniciar sesión"
+                    aria-label="Subtítulo del formulario de acceso"
+                    density="comfortable"
+                    rows="2"
+                    maxlength="300"
+                  />
+                </template>
+              </AppInputWrapper>
             </v-col>
           </v-row>
 
@@ -187,23 +215,31 @@
           </p>
           <v-row>
             <v-col cols="12">
-              <v-text-field
-                v-model="form.registro_form_titulo"
-                label="Título del formulario de registro"
-                variant="outlined"
-                density="comfortable"
-                maxlength="140"
-              />
+              <AppInputWrapper id="registro-form-titulo" label="Título del formulario de registro">
+                <template #content>
+                  <v-text-field
+                    v-model="form.registro_form_titulo"
+                    placeholder="Ej. Solicitar acceso"
+                    aria-label="Título del formulario de registro"
+                    density="comfortable"
+                    maxlength="140"
+                  />
+                </template>
+              </AppInputWrapper>
             </v-col>
             <v-col cols="12">
-              <v-textarea
-                v-model="form.registro_form_subtitulo"
-                label="Subtítulo del formulario de registro"
-                variant="outlined"
-                density="comfortable"
-                rows="2"
-                maxlength="300"
-              />
+              <AppInputWrapper id="registro-form-subtitulo" label="Subtítulo del formulario de registro">
+                <template #content>
+                  <v-textarea
+                    v-model="form.registro_form_subtitulo"
+                    placeholder="Instrucciones breves para solicitar una cuenta"
+                    aria-label="Subtítulo del formulario de registro"
+                    density="comfortable"
+                    rows="2"
+                    maxlength="300"
+                  />
+                </template>
+              </AppInputWrapper>
             </v-col>
           </v-row>
         </v-col>
@@ -228,7 +264,7 @@
               </span>
             </div>
 
-            <div class="pa-6 bg-white text-center">
+            <div class="pa-6 bg-surface text-center">
               <p class="text-subtitle-1 font-weight-bold text-onSurface mb-1">{{ form.login_form_titulo }}</p>
               <p class="text-caption text-onSurfaceVariant mb-4">{{ form.login_form_subtitulo }}</p>
               <div class="pa-2 rounded border text-left text-caption text-onSurfaceVariant mb-3">

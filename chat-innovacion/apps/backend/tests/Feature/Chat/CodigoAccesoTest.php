@@ -265,9 +265,33 @@ class CodigoAccesoTest extends TestCase
 
     public function test_la_sesion_dura_lo_que_dice_la_configuracion(): void
     {
-        // Es el requisito explícito: 30 minutos, o lo que ponga el .env
         $this->assertSame((int) config('acceso.duracion_sesion_minutos'), (int) config('jwt.ttl'));
-        $this->assertSame((int) config('jwt.ttl'), (int) config('jwt.refresh_ttl'));
+        $this->assertGreaterThan((int) config('jwt.ttl'), (int) config('jwt.refresh_ttl'));
+        $this->assertGreaterThanOrEqual(0, (int) config('jwt.blacklist_grace_period'));
+    }
+
+    public function test_permite_renovar_un_token_vencido_dentro_de_refresh_ttl(): void
+    {
+        $usuario = MntUsuario::factory()->create();
+        $this->solicitar($usuario->email);
+
+        $login = $this->postJson('/api/auth/codigo/verificar', [
+            'email'  => $usuario->email,
+            'codigo' => $this->codigoEnviado(),
+        ])->assertOk();
+
+        $tokenInicial = (string) $login->json('data.token');
+
+        // Avanza más allá de JWT_TTL pero dentro de JWT_REFRESH_TTL
+        $this->travel((int) config('jwt.ttl') + 5)->minutes();
+
+        $refresh = $this->withHeader('Authorization', "Bearer {$tokenInicial}")
+            ->postJson('/api/auth/refresh')
+            ->assertOk();
+
+        $tokenNuevo = (string) $refresh->json('data.token');
+        $this->assertNotEmpty($tokenNuevo);
+        $this->assertNotSame($tokenInicial, $tokenNuevo);
     }
 
     public function test_la_respuesta_dice_cuando_vence_la_sesion(): void

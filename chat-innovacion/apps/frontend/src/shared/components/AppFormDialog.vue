@@ -1,23 +1,26 @@
 <template>
-  <v-dialog persistent :model-value="props.show" :max-width="props.width">
+  <v-dialog persistent scrollable :model-value="props.show" :max-width="props.width">
     <v-card v-if="!props.isLoading" class="rounded-xl">
-      <div class="bg-white py-8 pb-0 px-7 justify-center text-center">
-        <span class="text-primary text-headline-large font-weight-bold" style="text-wrap: initial">
+      <div class="py-5 py-sm-7 pb-0 px-4 px-sm-7 justify-center text-center">
+        <span class="text-primary text-h5 text-sm-h4 font-weight-bold" style="text-wrap: initial">
           {{ props.title }}
         </span>
       </div>
-      <v-card-text>
+      <v-card-text class="px-4 px-sm-6 py-4">
         <slot name="cardBody" />
       </v-card-text>
-      <v-card-actions v-if="props.confirmText || props.denyText" class="justify-center mb-7 py-0">
+      <v-card-actions
+        v-if="props.confirmText || props.denyText"
+        class="justify-center flex-wrap ga-3 px-4 px-sm-6 pb-6 pt-2"
+      >
         <v-btn
           :min-width="90"
           @click="closeDialog()"
           :text="props.denyText"
-          variant="tonal"
-          class="text-none text-onSurface"
+          variant="outlined"
+          class="text-none"
           size="large"
-          color="surfaceVariant"
+          color="onSurfaceVariant"
           v-if="props.denyText"
         />
         <v-btn

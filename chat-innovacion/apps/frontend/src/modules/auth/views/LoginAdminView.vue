@@ -1,19 +1,22 @@
 <template>
   <div class="d-flex flex-column flex-md-row" style="min-height: 100vh">
     <!-- Panel oscuro: esta no es la entrada normal, y debe notarse -->
-    <div class="flex-grow-1 d-flex align-center justify-center pa-10 panel-admin" :style="estiloPanelAdmin">
-      <div class="d-flex flex-column align-center ga-4 text-center">
+    <div
+      class="flex-md-grow-1 d-flex align-center justify-center py-8 px-6 pa-md-10 panel-admin"
+      :style="estiloPanelAdmin"
+    >
+      <div class="d-flex flex-column align-center ga-3 ga-md-4 text-center">
         <img
           v-if="aparienciaStore.logoPrincipalUrl"
           :src="aparienciaStore.logoPrincipalUrl"
           :alt="aparienciaStore.config.nombre_plataforma"
           class="logo-login"
         />
-        <v-icon v-else size="92" color="white">mdi-shield-account-outline</v-icon>
-        <p class="text-h5 font-weight-bold text-white mb-0">
+        <v-icon v-else size="72" color="white">mdi-shield-account-outline</v-icon>
+        <p class="text-h6 text-md-h5 font-weight-bold text-white mb-0">
           {{ aparienciaStore.config.nombre_plataforma }} · Administración
         </p>
-        <p class="text-body-1 text-white mb-0" style="opacity: 0.88; max-width: 340px">
+        <p class="text-body-2 text-md-body-1 text-white mb-0" style="opacity: 0.88; max-width: 340px">
           Entrada reservada. Si eres usuario de la plataforma, entra con tu correo.
         </p>
         <p
@@ -26,7 +29,7 @@
       </div>
     </div>
 
-    <div class="flex-grow-1 bg-white d-flex align-center justify-center pa-10">
+    <div class="flex-grow-1 bg-surface d-flex align-center justify-center pa-6 pa-md-10">
       <div style="width: 100%; max-width: 380px">
         <div class="d-flex justify-center mb-6">
           <v-icon size="52" color="primary">mdi-shield-lock-outline</v-icon>

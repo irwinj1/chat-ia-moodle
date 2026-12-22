@@ -169,6 +169,10 @@ class AgenteService
             }
             $nombre = is_string($archivo['nombre'] ?? null) ? trim($archivo['nombre']) : '';
             $contenido = is_string($archivo['contenido'] ?? null) ? trim($archivo['contenido']) : '';
+            // `perfil-agente.json` almacena metadatos administrativos de inventario, no instrucciones para el modelo
+            if ($nombre === 'perfil-agente.json') {
+                continue;
+            }
             if ($nombre !== '' && $contenido !== '') {
                 $bloques[] = "--- Documento de comportamiento: {$nombre} ---\n{$contenido}";
             }

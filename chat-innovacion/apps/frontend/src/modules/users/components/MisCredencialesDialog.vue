@@ -2,19 +2,26 @@
   <v-dialog
     :model-value="show"
     max-width="640"
+    scrollable
     aria-label="Mis credenciales e integraciones"
     @update:model-value="emit('update:show', $event)"
   >
     <v-card rounded="xl">
-      <v-card-title class="d-flex align-center justify-space-between px-6 pt-5">
-        <div class="d-flex align-center ga-2">
-          <v-icon color="primary">mdi-key-chain-variant</v-icon>
-          <span>Mis credenciales e integraciones</span>
+      <v-card-title class="d-flex align-start justify-space-between ga-2 px-4 px-sm-6 pt-5">
+        <div class="d-flex align-center ga-2 min-w-0">
+          <v-icon color="primary" class="flex-shrink-0">mdi-key-chain-variant</v-icon>
+          <span class="text-h6 text-onSurface">Mis credenciales e integraciones</span>
         </div>
-        <v-btn icon="mdi-close" variant="text" aria-label="Cerrar" @click="emit('update:show', false)" />
+        <v-btn
+          icon="mdi-close"
+          variant="text"
+          class="flex-shrink-0"
+          aria-label="Cerrar"
+          @click="emit('update:show', false)"
+        />
       </v-card-title>
 
-      <v-tabs v-model="pestana" color="primary" class="px-6">
+      <v-tabs v-model="pestana" color="primary" show-arrows class="px-4 px-sm-6">
         <v-tab value="litellm">
           <v-icon start size="18">mdi-key-outline</v-icon>
           API Key LiteLLM
@@ -26,7 +33,7 @@
       </v-tabs>
       <v-divider />
 
-      <v-card-text class="px-6 py-5">
+      <v-card-text class="px-4 px-sm-6 py-5">
         <v-window v-model="pestana">
           <!-- ── Pestaña 1: API Key personal de LiteLLM ── -->
           <v-window-item value="litellm">
@@ -35,7 +42,7 @@
               usa automáticamente en tus conversaciones y nunca vuelve a mostrarse.
             </p>
 
-            <div class="d-flex align-center justify-space-between pa-3 mb-4 rounded-lg border">
+            <div class="d-flex align-center justify-space-between flex-wrap ga-3 pa-3 mb-4 rounded-lg border">
               <div class="d-flex align-center ga-2">
                 <v-icon :color="liteLlmConfigurada ? 'success' : 'warning'">
                   {{ liteLlmConfigurada ? "mdi-check-circle-outline" : "mdi-alert-circle-outline" }}
@@ -72,12 +79,12 @@
               {{ errorLiteLlm }}
             </v-alert>
 
+            <span class="etiqueta-campo-form" aria-hidden="true">Virtual Key de LiteLLM</span>
             <v-text-field
               v-model="claveLiteLlm"
               type="password"
-              label="Virtual Key de LiteLLM"
               placeholder="sk-..."
-              variant="outlined"
+              aria-label="Virtual Key de LiteLLM"
               autocomplete="new-password"
               :disabled="guardarLiteLlm.isPending.value"
               @keydown.enter.prevent="enviarLiteLlm"
@@ -142,22 +149,26 @@
               </v-list>
             </template>
 
+            <span class="etiqueta-campo-form" aria-hidden="true">Instancia Moodle</span>
             <v-select
               v-model="instanceKey"
               :items="instanciasMoodle"
               item-title="name"
               item-value="key"
-              label="Instancia Moodle"
-              variant="outlined"
+              placeholder="Selecciona una instancia Moodle"
+              aria-label="Instancia Moodle"
               :loading="cargandoInstancias"
               :disabled="instanciasMoodle.length === 0 || conectarMoodle.isPending.value"
               class="mb-2"
             />
+            <span class="etiqueta-campo-form" aria-hidden="true">Token personal de Moodle</span>
             <v-text-field
               v-model="tokenMoodle"
               type="password"
-              label="Token personal de Moodle"
-              variant="outlined"
+              placeholder="Token Web Service de 32 caracteres (no pat_…)"
+              hint="Obtén tu token en Moodle → Preferencias → Llaves de seguridad (Servicios web)."
+              persistent-hint
+              aria-label="Token personal de Moodle"
               autocomplete="new-password"
               :disabled="!instanceKey || conectarMoodle.isPending.value"
               @keydown.enter.prevent="enviarMoodle"
@@ -181,7 +192,7 @@
 
       <v-card-actions class="px-6 pb-5">
         <v-spacer />
-        <v-btn variant="text" @click="emit('update:show', false)">Cerrar</v-btn>
+        <v-btn variant="text" color="onSurfaceVariant" @click="emit('update:show', false)">Cerrar</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>

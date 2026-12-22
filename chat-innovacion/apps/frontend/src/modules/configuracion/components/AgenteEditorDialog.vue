@@ -1,11 +1,17 @@
 <template>
   <v-dialog :model-value="show" max-width="880" scrollable @update:model-value="emit('update:show', $event)">
     <v-card rounded="xl" color="surface">
-      <v-card-title class="d-flex align-center justify-space-between pa-4">
+      <v-card-title class="d-flex align-start justify-space-between ga-2 pa-4">
         <span class="text-h6 text-onSurface">
           {{ agente ? `Editar agente: ${agente.nombre}` : "Crear nuevo agente" }}
         </span>
-        <v-btn icon="mdi-close" variant="text" aria-label="Cerrar editor de agente" @click="emit('update:show', false)" />
+        <v-btn
+          icon="mdi-close"
+          variant="text"
+          class="flex-shrink-0"
+          aria-label="Cerrar editor de agente"
+          @click="emit('update:show', false)"
+        />
       </v-card-title>
 
       <v-card-text class="pa-4">
@@ -13,75 +19,113 @@
 
         <v-row dense>
           <v-col cols="12" md="6">
-            <v-text-field v-model="form.nombre" label="Nombre del asistente" variant="outlined" density="comfortable" />
+            <AppInputWrapper id="agente-nombre" label="Nombre del asistente">
+              <template #content>
+                <v-text-field
+                  v-model="form.nombre"
+                  placeholder="Ej. Tutor de Investigación"
+                  aria-label="Nombre del asistente"
+                  density="comfortable"
+                />
+              </template>
+            </AppInputWrapper>
           </v-col>
           <v-col cols="12" md="6">
-            <v-text-field v-model="form.descripcion" label="Descripción breve" variant="outlined" density="comfortable" />
+            <AppInputWrapper id="agente-descripcion" label="Descripción breve">
+              <template #content>
+                <v-text-field
+                  v-model="form.descripcion"
+                  placeholder="Qué hace este asistente"
+                  aria-label="Descripción breve"
+                  density="comfortable"
+                />
+              </template>
+            </AppInputWrapper>
           </v-col>
           <v-col cols="12" md="5">
-            <v-select
-              v-model="form.modelo_id"
-              :items="modelos"
-              item-title="nombre"
-              item-value="id"
-              label="Modelo preferido (opcional)"
-              clearable
-              variant="outlined"
-              density="comfortable"
-            />
+            <AppInputWrapper id="agente-modelo" label="Modelo preferido (opcional)">
+              <template #content>
+                <v-select
+                  v-model="form.modelo_id"
+                  :items="modelos"
+                  item-title="nombre"
+                  item-value="id"
+                  placeholder="Usar el modelo del chat"
+                  aria-label="Modelo preferido"
+                  clearable
+                  density="comfortable"
+                />
+              </template>
+            </AppInputWrapper>
           </v-col>
-          <v-col cols="6" md="3">
-            <v-text-field
-              v-model.number="form.temperatura"
-              type="number"
-              step="0.1"
-              min="0"
-              max="2"
-              label="Temperatura"
-              variant="outlined"
-              density="comfortable"
-            />
+          <v-col cols="12" sm="6" md="3">
+            <AppInputWrapper id="agente-temperatura" label="Temperatura">
+              <template #content>
+                <v-text-field
+                  v-model.number="form.temperatura"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  max="2"
+                  placeholder="0.7"
+                  aria-label="Temperatura"
+                  density="comfortable"
+                />
+              </template>
+            </AppInputWrapper>
           </v-col>
-          <v-col cols="6" md="4">
-            <v-text-field
-              v-model.number="form.max_tokens"
-              type="number"
-              min="1"
-              label="Máx. tokens (opcional)"
-              variant="outlined"
-              density="comfortable"
-            />
-          </v-col>
-          <v-col cols="12" md="6">
-            <v-select
-              v-model="form.grupo_ids"
-              :items="grupos"
-              item-title="nombre"
-              item-value="id"
-              label="Grupos autorizados (vacío = todos)"
-              multiple
-              chips
-              closable-chips
-              variant="outlined"
-              density="comfortable"
-            />
+          <v-col cols="12" sm="6" md="4">
+            <AppInputWrapper id="agente-max-tokens" label="Máx. tokens (opcional)">
+              <template #content>
+                <v-text-field
+                  v-model.number="form.max_tokens"
+                  type="number"
+                  min="1"
+                  placeholder="Sin límite personalizado"
+                  aria-label="Máximo de tokens"
+                  density="comfortable"
+                />
+              </template>
+            </AppInputWrapper>
           </v-col>
           <v-col cols="12" md="6">
-            <v-select
-              v-model="form.herramientas"
-              :items="herramientas"
-              item-title="nombre"
-              item-value="nombre"
-              label="Herramientas permitidas"
-              multiple
-              chips
-              closable-chips
-              variant="outlined"
-              density="comfortable"
-            />
+            <AppInputWrapper id="agente-grupos" label="Grupos autorizados (vacío = todos)">
+              <template #content>
+                <v-select
+                  v-model="form.grupo_ids"
+                  :items="grupos"
+                  item-title="nombre"
+                  item-value="id"
+                  placeholder="Todos los usuarios"
+                  aria-label="Grupos autorizados"
+                  multiple
+                  chips
+                  closable-chips
+                  density="comfortable"
+                />
+              </template>
+            </AppInputWrapper>
+          </v-col>
+          <v-col cols="12" md="6">
+            <AppInputWrapper id="agente-herramientas" label="Herramientas permitidas">
+              <template #content>
+                <v-select
+                  v-model="form.herramientas"
+                  :items="herramientas"
+                  item-title="nombre"
+                  item-value="nombre"
+                  placeholder="Sin herramientas"
+                  aria-label="Herramientas permitidas"
+                  multiple
+                  chips
+                  closable-chips
+                  density="comfortable"
+                />
+              </template>
+            </AppInputWrapper>
           </v-col>
         </v-row>
-        <div class="d-flex align-center justify-space-between mb-2 mt-2">
+        <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-2 mt-2">
           <span class="text-subtitle-2 text-onSurface">Instrucciones principales (prompt del sistema)</span>
           <div>
             <input
@@ -100,13 +144,13 @@
         <v-textarea
           v-model="form.prompt_sistema"
           rows="6"
-          variant="outlined"
           density="comfortable"
           placeholder="Define el rol, tono y reglas del asistente..."
+          aria-label="Instrucciones principales (prompt del sistema)"
           class="mb-4"
         />
 
-        <div class="d-flex align-center justify-space-between mb-2">
+        <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-2">
           <span class="text-subtitle-2 text-onSurface">
             Archivos de comportamiento (.md / .json) ({{ form.archivos.length }})
           </span>
@@ -154,9 +198,9 @@
         </template>
       </v-card-text>
 
-      <v-card-actions class="pa-4 pt-0">
+      <v-card-actions class="pa-4 pt-0 flex-wrap ga-2">
         <v-spacer />
-        <v-btn variant="text" @click="emit('update:show', false)">Cancelar</v-btn>
+        <v-btn variant="text" color="onSurfaceVariant" @click="emit('update:show', false)">Cancelar</v-btn>
         <v-btn color="primary" variant="flat" :loading="guardando" :disabled="!esValido" @click="guardar">
           {{ agente ? "Publicar nueva versión" : "Crear agente" }}
         </v-btn>
